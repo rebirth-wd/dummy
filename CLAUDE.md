@@ -1,6 +1,6 @@
 # dummy
 
-Demo site for a fictional premium kitchen and bathroom renovator in Brisbane. It is the sales demo, Pulse tenant #1, and the template for every client rebuild. Cross-repo rules (budget, workflow, compliance, phases) are in the project instructions; this file covers this repo only. Decisions are in rebirth-wd/rebirth-pulse DECISIONS.md (site: D6, D8, D13, D14).
+Demo site for a fictional premium kitchen and bathroom renovator in Brisbane. It is the sales demo, Pulse tenant #1, and the template for every client rebuild. Cross-repo rules (budget, workflow, compliance, phases) are in the project instructions; this file covers this repo only. Phases start automatically once the previous phase's exit criteria are met; there is no confirmation gate. Decisions are in rebirth-wd/rebirth-pulse DECISIONS.md (site: D6, D8, D13, D14).
 
 > Status: Phase 4 built. All V1 pages, content collections, `/api/contact` Worker, CI (tests + Lighthouse) and deploy-on-main to workers.dev. The Pulse widget mounts into `<pulse-enquiry>` on Get a price in Phase 5.
 
@@ -39,7 +39,7 @@ If a client change needs edits outside these files, the template is missing a se
 
 ## V1 pages
 
-Brief allows 5 to 7 pages. Proposed (confirm with Alex): Home, Services (kitchens and bathrooms), Projects (filterable by room and style), About, FAQ, Get a price (enquiry flow, also the contact page). Plus required utility pages that don't count toward the 7: Privacy policy, 404.
+Brief allows 5 to 7 pages. Built in Phase 4: Home, Services (kitchens and bathrooms), Projects (filterable by room and style), About, FAQ, Get a price (enquiry flow, also the contact page). Plus required utility pages that don't count toward the 7: Privacy policy, 404.
 
 ## Quality bars
 
