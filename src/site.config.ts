@@ -5,7 +5,7 @@
  */
 export const site = {
   /** Canonical origin, no trailing slash. Used for canonical URLs, sitemap, Open Graph and schema.org. */
-  url: "https://rebirth-dummy.rebirthwd.workers.dev",
+  url: "https://rebirth-dummy.alexharris0079.workers.dev",
   businessName: "Calder + Vale",
   /** Brand mark: text before and after the accent character. */
   logo: { before: "calder", accent: "+", after: "vale" },
