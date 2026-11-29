@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npx wrangler dev` (the /api/contact endpoint). Never commit .dev.vars.
+# In the deployed Worker set it with `wrangler secret put RESEND_API_KEY`.
+# Tests must mock Resend; never send real email from tests.
+RESEND_API_KEY=re_xxx
