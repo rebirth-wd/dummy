@@ -1,0 +1,26 @@
+# Suburbs we work in (areaServed in schema.org, listed on About and searchable).
+- { id: new-farm, name: New Farm, area: Inner north }
+- { id: newstead, name: Newstead, area: Inner north }
+- { id: teneriffe, name: Teneriffe, area: Inner north }
+- { id: ascot, name: Ascot, area: Inner north }
+- { id: hamilton, name: Hamilton, area: Inner north }
+- { id: clayfield, name: Clayfield, area: Inner north }
+- { id: wilston, name: Wilston, area: Inner north }
+- { id: grange, name: Grange, area: Inner north }
+- { id: paddington, name: Paddington, area: Inner west }
+- { id: red-hill, name: Red Hill, area: Inner west }
+- { id: ashgrove, name: Ashgrove, area: Inner west }
+- { id: bardon, name: Bardon, area: Inner west }
+- { id: toowong, name: Toowong, area: Inner west }
+- { id: auchenflower, name: Auchenflower, area: Inner west }
+- { id: west-end, name: West End, area: Inner south }
+- { id: highgate-hill, name: Highgate Hill, area: Inner south }
+- { id: annerley, name: Annerley, area: Inner south }
+- { id: coorparoo, name: Coorparoo, area: Inner south }
+- { id: camp-hill, name: Camp Hill, area: Inner south }
+- { id: bulimba, name: Bulimba, area: East }
+- { id: hawthorne, name: Hawthorne, area: East }
+- { id: balmoral, name: Balmoral, area: East }
+- { id: morningside, name: Morningside, area: East }
+- { id: wynnum, name: Wynnum, area: Bayside }
+- { id: manly, name: Manly, area: Bayside }

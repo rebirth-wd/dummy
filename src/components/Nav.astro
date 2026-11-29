@@ -1,0 +1,31 @@
+---
+import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+import { ctaNav, isCurrent, primaryNav } from "../lib/nav";
+const path = Astro.url.pathname;
+---
+
+<header class="ds-nav ds-container">
+  <div class="ds-nav__inner">
+    <Logo />
+    <nav aria-label="Main">
+      <ul class="ds-nav__links">
+        {
+          primaryNav.map((item) => (
+            <li>
+              <a class="ds-nav__link" href={item.href} aria-current={isCurrent(path, item.href) ? "page" : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="ds-nav__actions">
+      <button class="ds-search-trigger" type="button" data-search-open hidden aria-keyshortcuts="Control+K Meta+K">
+        <Icon name="search" size={18} /><span class="ds-visually-hidden">Search: </span><span>Rooms, suburbs, prices</span><kbd>Ctrl K</kbd>
+      </button>
+      <a class="ds-button" href={ctaNav.href}>{ctaNav.label}</a>
+    </div>
+  </div>
+</header>

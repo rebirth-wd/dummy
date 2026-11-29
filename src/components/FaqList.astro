@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from "astro:content";
+interface Props {
+  faqs: CollectionEntry<"faqs">[];
+  headingLevel?: 2 | 3;
+}
+const { faqs } = Astro.props;
+---
+
+<div class="ds-faq">
+  {
+    faqs.map((f) => (
+      <details id={f.id}>
+        <summary>{f.data.question}</summary>
+        <div class="ds-faq__answer">
+          <p>{f.data.answer}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<script>
+  // Open the question a link points at (/faq/#deposit), e.g. from search.
+  const openFromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id ? document.getElementById(id) : null;
+    if (el instanceof HTMLDetailsElement) {
+      el.open = true;
+      el.querySelector("summary")?.focus();
+    }
+  };
+  openFromHash();
+  addEventListener("hashchange", openFromHash);
+</script>

@@ -22,4 +22,30 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: npm test # vitest (Worker, redirects) then Playwright (pages, a11y, motion, nav, enquiry)
+
+  lighthouse:
+    # Mobile Lighthouse on the built site, with real Unsplash images loading. Fails under 95 in any category.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Serve and audit
+        run: |
+          npx astro preview --ignore-lock --port 4321 > preview.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://localhost:4321/ > /dev/null && break; sleep 1; done
+          curl -sf http://localhost:4321/ > /dev/null || (cat preview.log; exit 1)
+          npm run lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: lighthouse/
+          retention-days: 14

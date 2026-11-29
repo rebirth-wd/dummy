@@ -1,0 +1,38 @@
+# Fictional reviews for the demo. A client rebuild replaces these with real, permission-given reviews.
+- id: priya-bulimba
+  name: Priya R.
+  suburb: Bulimba
+  project: Kitchen
+  rating: 5
+  short: They finished a week early and the kitchen is the heart of our house now.
+  quote: They finished a week early and the kitchen is the heart of our house now. Every Friday we got a photo update and a plan for the next week, so we never had to chase anyone.
+- id: tom-jess-paddington
+  name: Tom and Jess H.
+  suburb: Paddington
+  project: Kitchen and bathroom
+  rating: 5
+  quote: We were nervous about renovating a 1920s Queenslander. They found termite damage behind the old bathroom, showed us photos, priced the fix on the spot and still handed over on the agreed date.
+- id: marcus-new-farm
+  name: Marcus O.
+  suburb: New Farm
+  project: Ensuite
+  rating: 5
+  quote: Our ensuite is tiny, but it feels twice the size now. The niche and the frameless glass were their idea. Spotless site every afternoon.
+- id: helen-camp-hill
+  name: Helen K.
+  suburb: Camp Hill
+  project: Bathroom
+  rating: 5
+  quote: The quote was line by line, so I could see exactly where the money went. No surprise variations at the end, which my neighbours said is rare.
+- id: daniel-ascot
+  name: Daniel F.
+  suburb: Ascot
+  project: Laundry and powder room
+  rating: 5
+  quote: Small job for them, but they treated it like a big one. The laundry finally hides the mess and the powder room gets compliments every time we have people over.
+- id: anna-hawthorne
+  name: Anna and Raj S.
+  suburb: Hawthorne
+  project: Kitchen
+  rating: 5
+  quote: The 3D renders meant we changed the island before it was built, not after. The timber veneer is gorgeous and has handled two humid summers without a single swollen door.

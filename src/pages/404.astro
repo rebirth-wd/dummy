@@ -1,8 +1,21 @@
 ---
 import Base from "../layouts/Base.astro";
+import { pages } from "../content/pages";
+import { primaryNav, ctaNav } from "../lib/nav";
+const p = pages.notFound;
 ---
 
-<Base title="Page not found">
-  <h1 class="ds-heading">Page not found</h1>
-  <p><a href="/">Back to home</a></p>
+<Base title={p.title} description={p.lead} noindex>
+  <div class="ds-container">
+    <header class="page-head">
+      <span class="ds-eyebrow">404</span>
+      <h1>{p.heading}</h1>
+      <p class="ds-lead">{p.lead}</p>
+    </header>
+    <ul class="ds-choices plain-list">
+      <li><a class="ds-chip" href="/">Home</a></li>
+      {primaryNav.map((i) => <li><a class="ds-chip" href={i.href}>{i.label}</a></li>)}
+      <li><a class="ds-button" href={ctaNav.href}>{ctaNav.label}</a></li>
+    </ul>
+  </div>
 </Base>

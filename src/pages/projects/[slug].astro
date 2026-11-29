@@ -1,0 +1,65 @@
+---
+import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Photo from "../../components/Photo.astro";
+import PhotoCredit from "../../components/PhotoCredit.astro";
+import Testimonial from "../../components/Testimonial.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { pages } from "../../content/pages";
+import { breadcrumbs } from "../../lib/schema";
+import { monthYear, titleCase } from "../../lib/format";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+const { project } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const review = d.testimonial ? await getEntry(d.testimonial) : undefined;
+const url = `/projects/${project.id}/`;
+---
+
+<Base title={d.title} description={d.summary} type="article" schema={[breadcrumbs([[pages.projects.title, "/projects/"], [d.title, url]])]}>
+  <article class="ds-container">
+    <header class="page-head">
+      <a class="link-arrow" href="/projects/">All projects</a>
+      <h1>{d.title}</h1>
+      <p class="ds-lead">{d.summary}</p>
+    </header>
+    <figure class="rounded photo-figure">
+      <Photo photo={d.cover} ratio={16 / 9} sizes="(min-width: 72rem) 72rem, 96vw" widths={[480, 800, 1200, 1600]} priority />
+      <figcaption><PhotoCredit photo={d.cover} /></figcaption>
+    </figure>
+    <div class="ds-section split">
+      <div class="ds-prose"><Content /></div>
+      <aside aria-label="Project details">
+        <dl class="facts">
+          <div><dt>Suburb</dt><dd>{d.suburb}</dd></div>
+          <div><dt>Room</dt><dd>{titleCase(d.room)}</dd></div>
+          <div><dt>Style</dt><dd>{titleCase(d.style)}</dd></div>
+          <div><dt>Budget</dt><dd>{d.budget}</dd></div>
+          <div><dt>Time on site</dt><dd>{d.duration}</dd></div>
+          <div><dt>Completed</dt><dd>{monthYear(d.completed)}</dd></div>
+        </dl>
+      </aside>
+    </div>
+    {
+      d.gallery.length > 0 && (
+        <section aria-label="More photos" class="gallery">
+          {d.gallery.map((g) => (
+            <figure class="photo-figure">
+              <Photo photo={g} sizes="(min-width: 56rem) 36rem, 96vw" widths={[480, 800, 1200]} />
+              <figcaption><PhotoCredit photo={g} /></figcaption>
+            </figure>
+          ))}
+        </section>
+      )
+    }
+    {review && <section class="ds-section" aria-label="Client review"><Testimonial review={review} /></section>}
+  </article>
+  <CtaBand />
+</Base>

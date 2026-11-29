@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from "astro:content";
+interface Props {
+  review: CollectionEntry<"testimonials">;
+}
+const d = Astro.props.review.data;
+---
+
+<figure class="ds-testimonial">
+  <div>
+    <p class="ds-stars" role="img" aria-label={`Rated ${d.rating} out of 5`}>{"★".repeat(d.rating)}</p>
+    <blockquote><p>{d.quote}</p></blockquote>
+  </div>
+  <figcaption><strong>{d.name}</strong><span>{d.project}, {d.suburb}</span></figcaption>
+</figure>

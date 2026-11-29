@@ -1,0 +1,19 @@
+---
+import { pages } from "../content/pages";
+import { site } from "../site.config";
+import { ctaNav } from "../lib/nav";
+const c = pages.cta;
+---
+
+<section class="ds-section ds-container" aria-labelledby="cta-heading">
+  <div class="ds-cta-band">
+    <div>
+      <h2 id="cta-heading">{c.heading}</h2>
+      <p>{c.text}</p>
+    </div>
+    <div class="ds-cta-band__actions">
+      <a class="ds-button" href={ctaNav.href}>{c.primary}</a>
+      <a class="ds-button ds-button--ghost" href={`tel:${site.phone.tel}`}>Call {site.phone.display}</a>
+    </div>
+  </div>
+</section>

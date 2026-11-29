@@ -1,0 +1,107 @@
+---
+/** Command palette (D14): native <dialog>, opened by the search button, Ctrl/Cmd+K or "/". JS only; hidden without JS. */
+---
+
+<dialog class="ds-dialog" id="search-dialog" aria-labelledby="search-label">
+  <form method="dialog" role="search" class="search-form">
+    <label id="search-label" for="search-input" class="ds-visually-hidden">Search rooms, suburbs and prices</label>
+    <input
+      class="ds-dialog__input"
+      id="search-input"
+      type="search"
+      placeholder="Try “ensuite”, “Bulimba” or “cost”"
+      autocomplete="off"
+      enterkeyhint="go"
+      aria-describedby="search-status"
+    />
+  </form>
+  <p id="search-status" class="ds-visually-hidden" aria-live="polite"></p>
+  <ul class="ds-dialog__list" id="search-results"></ul>
+  <p class="search-foot"><kbd>Esc</kbd> to close</p>
+</dialog>
+
+<script>
+  type Item = { title: string; url: string; kind: string; text: string };
+  const dialog = document.getElementById("search-dialog") as HTMLDialogElement;
+  const input = document.getElementById("search-input") as HTMLInputElement;
+  const list = document.getElementById("search-results") as HTMLUListElement;
+  const status = document.getElementById("search-status") as HTMLParagraphElement;
+  let index: Item[] | null = null;
+
+  const load = async () => (index ??= (await (await fetch("/search.json")).json()) as Item[]);
+  const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\w\s$]/g, "");
+
+  function render(q: string) {
+    const items = index ?? [];
+    const terms = norm(q).split(/\s+/).filter(Boolean);
+    const hits = terms.length
+      ? items
+          .map((it) => {
+            const t = norm(it.title);
+            const all = `${t} ${norm(it.text)} ${norm(it.kind)}`;
+            if (!terms.every((w) => all.includes(w))) return null;
+            return { it, score: terms.reduce((n, w) => n + (t.includes(w) ? 2 : 1), 0) };
+          })
+          .filter((x): x is { it: Item; score: number } => x !== null)
+          .sort((a, b) => b.score - a.score)
+          .map((x) => x.it)
+      : items.filter((it) => it.kind === "Page");
+    list.replaceChildren(
+      ...hits.slice(0, 8).map((it) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.className = "ds-dialog__item";
+        a.href = it.url;
+        a.append(it.title);
+        const small = document.createElement("small");
+        small.textContent = it.kind;
+        a.append(small);
+        li.append(a);
+        return li;
+      }),
+    );
+    status.textContent = terms.length ? `${Math.min(hits.length, 8)} results` : "";
+  }
+
+  async function open() {
+    dialog.showModal();
+    input.value = "";
+    await load().catch(() => (index = []));
+    render(input.value); // keep anything typed while the index was loading
+  }
+
+  input.addEventListener("input", () => render(input.value));
+  dialog.addEventListener("keydown", (e) => {
+    const links = [...list.querySelectorAll("a")];
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      links[Math.min(i + 1, links.length - 1)]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (i <= 0) input.focus();
+      else links[i - 1].focus();
+    } else if (e.key === "Enter" && document.activeElement === input && links[0]) {
+      e.preventDefault();
+      location.href = links[0].href;
+    }
+  });
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-search-open]")) {
+    btn.hidden = false;
+    btn.addEventListener("click", open);
+  }
+  const kbd = document.querySelector(".ds-search-trigger kbd");
+  if (kbd && /Mac|iPhone|iPad/.test(navigator.platform)) kbd.textContent = "⌘K";
+  document.addEventListener("keydown", (e) => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName) || (e.target as HTMLElement).isContentEditable;
+    if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !typing)) {
+      if (dialog.open) return;
+      e.preventDefault();
+      void open();
+    }
+  });
+</script>

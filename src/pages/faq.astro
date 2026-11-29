@@ -1,0 +1,30 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import FaqList from "../components/FaqList.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { pages } from "../content/pages";
+import { breadcrumbs, faqPage } from "../lib/schema";
+const p = pages.faq;
+const faqs = (await getCollection("faqs")).sort((a, b) => a.data.order - b.data.order);
+const topics = [...new Set(faqs.map((f) => f.data.topic))];
+---
+
+<Base title={p.title} description={p.description} schema={[breadcrumbs([[p.title, "/faq/"]]), faqPage(faqs.map((f) => f.data))]}>
+  <div class="ds-container">
+    <header class="page-head">
+      <span class="ds-eyebrow">{p.eyebrow}</span>
+      <h1>{p.heading}</h1>
+      <p class="ds-lead">{p.lead}</p>
+    </header>
+    {
+      topics.map((t) => (
+        <section class="ds-section ds-section--tight split" aria-labelledby={`topic-${t}`}>
+          <h2 class="ds-section__title" id={`topic-${t}`}>{t}</h2>
+          <FaqList faqs={faqs.filter((f) => f.data.topic === t)} />
+        </section>
+      ))
+    }
+  </div>
+  <CtaBand />
+</Base>

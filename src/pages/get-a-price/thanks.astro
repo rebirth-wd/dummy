@@ -1,0 +1,17 @@
+---
+import Base from "../../layouts/Base.astro";
+import { pages } from "../../content/pages";
+import { site } from "../../site.config";
+const s = pages.getAPrice.success;
+---
+
+<Base title={pages.thanks.title} description={pages.thanks.description} noindex>
+  <div class="ds-container">
+    <header class="page-head">
+      <span class="ds-eyebrow">Enquiry sent</span>
+      <h1>{s.heading}</h1>
+      <p class="ds-lead">{s.text} <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a></p>
+      <p><a class="ds-button ds-button--soft" href="/projects/">Browse recent projects</a></p>
+    </header>
+  </div>
+</Base>

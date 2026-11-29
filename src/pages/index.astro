@@ -1,12 +1,99 @@
 ---
+import { getCollection, getEntry } from "astro:content";
 import Base from "../layouts/Base.astro";
+import Photo from "../components/Photo.astro";
+import SectionHead from "../components/SectionHead.astro";
+import ServiceCard from "../components/ServiceCard.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import Testimonial from "../components/Testimonial.astro";
+import FaqList from "../components/FaqList.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Icon from "../components/Icon.astro";
+import { pages } from "../content/pages";
+
+const p = pages.home;
+const services = (await getCollection("services")).sort((a, b) => a.data.order - b.data.order);
+const featured = (await getCollection("projects", (e) => e.data.featured)).sort((a, b) => +b.data.completed - +a.data.completed).slice(0, 3);
+const [heroMain, heroA, heroB] = featured;
+const heroQuote = heroMain.data.testimonial ? await getEntry(heroMain.data.testimonial) : undefined;
+const reviews = (await getCollection("testimonials")).slice(0, 3);
+const faqs = (await getCollection("faqs", (f) => f.data.home)).sort((a, b) => a.data.order - b.data.order);
+const quick = [...services.map((s) => ({ label: s.data.title.replace(/s$/, ""), value: s.data.room })), { label: "Both", value: "kitchen-bathroom" }];
 ---
 
-<Base title="Kitchen and bathroom renovations">
-  <h1 class="ds-heading">Kitchens and bathrooms, done properly</h1>
-  <p>Phase 3 scaffold page. The real site is built in Phase 4.</p>
-  <div class="ds-card">
-    <p><span class="ds-badge ds-badge--new">New</span></p>
-    <a class="ds-button" href="/">Get a price range</a>
-  </div>
+<Base title={p.title} description={p.description}>
+  <section class="ds-hero ds-container" aria-labelledby="hero-title">
+    <div class="ds-hero__main">
+      <span class="ds-eyebrow">{p.eyebrow}</span>
+      <h1 class="ds-hero__title" id="hero-title">{p.heading[0]} <em>{p.heading[1]}</em></h1>
+      <p class="ds-lead">{p.lead}</p>
+      <div class="quick-start">
+        <h2 id="quick-start">{p.quickStart.heading}</h2>
+        <p class="ds-hint">{p.quickStart.hint}</p>
+        <ul class="ds-choices" aria-labelledby="quick-start">
+          {quick.map((q) => <li><a class="ds-chip" href={`/get-a-price/?project=${q.value}`}>{q.label}</a></li>)}
+        </ul>
+      </div>
+      <ul class="ds-trust">
+        {p.trust.map((t) => <li><b>{t.strong}</b> {t.text}</li>)}
+      </ul>
+    </div>
+    <div class="ds-hero__tiles">
+      <a class="ds-tile ds-tile--quote" href={`/projects/${heroMain.id}/`}>
+        <span class="tile-photo"><Photo photo={heroMain.data.cover} ratio={16 / 10} sizes="(min-width: 56rem) 40vw, 92vw" widths={[480, 720, 960, 1200]} priority /></span>
+        {
+          heroQuote && (
+            <blockquote class="ds-tile__quote">
+              <p>“{heroQuote.data.short ?? heroQuote.data.quote}”</p>
+              <footer>{heroQuote.data.name}, {heroQuote.data.suburb}</footer>
+            </blockquote>
+          )
+        }
+        <span>{heroMain.data.suburb} {heroMain.data.room} <Icon name="arrow" size={16} /></span>
+      </a>
+      {
+        [heroA, heroB].map((pr) => (
+          <a class="ds-tile" href={`/projects/${pr.id}/`}>
+            <span class="tile-photo"><Photo photo={pr.data.cover} ratio={1} sizes="(min-width: 56rem) 20vw, 46vw" widths={[320, 480, 640]} /></span>
+            <span>{pr.data.suburb} {pr.data.room} <Icon name="arrow" size={16} /></span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="ds-section ds-container" aria-labelledby="services-title">
+    <SectionHead eyebrow={p.services.eyebrow} heading={p.services.heading} lead={p.services.lead} id="services-title" />
+    <div class="ds-grid">{services.map((s) => <ServiceCard service={s} />)}</div>
+  </section>
+
+  <section class="ds-section ds-container" aria-labelledby="projects-title">
+    <SectionHead eyebrow={p.projects.eyebrow} heading={p.projects.heading} id="projects-title" />
+    <div class="ds-grid">{featured.map((pr) => <ProjectCard project={pr} />)}</div>
+    <p class="section-cta"><a class="link-arrow" href="/projects/">{p.projects.cta} <Icon name="arrow" size={18} /></a></p>
+  </section>
+
+  <section class="ds-section ds-container" aria-labelledby="process-title">
+    <SectionHead eyebrow={p.process.eyebrow} heading={p.process.heading} id="process-title" />
+    <ol class="ds-steps">
+      {p.process.steps.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p></li>)}
+    </ol>
+  </section>
+
+  <section class="ds-section ds-container" aria-labelledby="reviews-title">
+    <SectionHead eyebrow={p.reviews.eyebrow} heading={p.reviews.heading} id="reviews-title" />
+    <div class="ds-grid">{reviews.map((r) => <Testimonial review={r} />)}</div>
+  </section>
+
+  <section class="ds-section ds-container" aria-labelledby="faq-title">
+    <div class="split">
+      <SectionHead eyebrow={p.faq.eyebrow} heading={p.faq.heading} id="faq-title" />
+      <div>
+        <FaqList faqs={faqs} />
+        <p class="section-cta"><a class="link-arrow" href="/faq/">{p.faq.cta} <Icon name="arrow" size={18} /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
 </Base>

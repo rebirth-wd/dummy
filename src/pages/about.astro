@@ -1,0 +1,77 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Photo from "../components/Photo.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { pages } from "../content/pages";
+import { breadcrumbs } from "../lib/schema";
+import { initials } from "../lib/format";
+import { site } from "../site.config";
+const p = pages.about;
+const team = (await getCollection("team")).sort((a, b) => a.data.order - b.data.order);
+const suburbs = await getCollection("suburbs");
+const areas = [...new Set(suburbs.map((s) => s.data.area))];
+---
+
+<Base title={p.title} description={p.description} schema={[breadcrumbs([[p.title, "/about/"]])]}>
+  <div class="ds-container">
+    <header class="page-head">
+      <span class="ds-eyebrow">{p.eyebrow}</span>
+      <h1>{p.heading}</h1>
+      <p class="ds-lead">{p.lead}</p>
+    </header>
+    <div class="split">
+      <div class="ds-prose">{p.story.map((para) => <p>{para}</p>)}</div>
+      <div class="rounded"><Photo photo="about-workshop" sizes="(min-width: 56rem) 28rem, 92vw" widths={[480, 720, 960]} priority /></div>
+    </div>
+
+    <section class="ds-section" aria-labelledby="values">
+      <div class="ds-section__head"><h2 class="ds-section__title" id="values">{p.values.heading}</h2></div>
+      <ul class="ds-steps">{p.values.items.map((v) => <li><h3>{v.title}</h3><p>{v.text}</p></li>)}</ul>
+    </section>
+
+    <section class="ds-section" aria-labelledby="team">
+      <div class="ds-section__head"><h2 class="ds-section__title" id="team">{p.team.heading}</h2></div>
+      <ul class="ds-grid plain-list">
+        {
+          team.map((t) => (
+            <li class="ds-card team-card">
+              <span class="avatar" aria-hidden="true">{initials(t.data.name)}</span>
+              <h3>{t.data.name}</h3>
+              <p><strong>{t.data.role}</strong></p>
+              <p>{t.data.bio}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="ds-section" aria-labelledby="areas" id="where-we-work">
+      <div class="ds-section__head">
+        <h2 class="ds-section__title" id="areas">{p.areas.heading}</h2>
+        <p class="ds-lead">{p.areas.lead}</p>
+      </div>
+      <div class="ds-grid" style="--ds-grid-min: 13rem">
+        {
+          areas.map((a) => (
+            <div>
+              <h3>{a}</h3>
+              <ul class="suburbs">{suburbs.filter((s) => s.data.area === a).map((s) => <li>{s.data.name}</li>)}</ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="ds-section ds-section--tight" aria-labelledby="creds">
+      <div class="ds-section__head"><h2 class="ds-section__title" id="creds">{p.credentials.heading}</h2></div>
+      <dl class="facts">
+        <div><dt>Builder's licence</dt><dd>{site.licence}</dd></div>
+        <div><dt>ABN</dt><dd>{site.abn}</dd></div>
+        <div><dt>Workmanship warranty</dt><dd>6 years</dd></div>
+        <div><dt>Home warranty</dt><dd>QBCC Home Warranty Scheme</dd></div>
+      </dl>
+    </section>
+  </div>
+  <CtaBand />
+</Base>

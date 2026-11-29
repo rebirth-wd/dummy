@@ -1,0 +1,64 @@
+/** schema.org JSON-LD builders. Everything comes from site.config.ts and content, never hard-coded. */
+import { getCollection } from "astro:content";
+import { site } from "../site.config";
+
+type Thing = Record<string, unknown>;
+export const businessId = `${site.url}/#business`;
+
+export async function localBusiness(image: string): Promise<Thing> {
+  const suburbs = await getCollection("suburbs");
+  const services = await getCollection("services");
+  return {
+    "@type": "HomeAndConstructionBusiness",
+    "@id": businessId,
+    name: site.businessName,
+    legalName: site.legalName,
+    description: `${site.tagline}. Design and build renovations for kitchens, bathrooms, ensuites and laundries.`,
+    url: `${site.url}/`,
+    telephone: site.phone.tel,
+    email: site.email,
+    priceRange: site.priceRange,
+    image,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: site.address.street,
+      addressLocality: site.address.locality,
+      addressRegion: site.address.region,
+      postalCode: site.address.postcode,
+      addressCountry: site.address.country,
+    },
+    geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude },
+    openingHoursSpecification: site.hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
+    areaServed: suburbs.map((s) => ({ "@type": "Place", name: `${s.data.name}, Brisbane QLD` })),
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Renovation services",
+      itemListElement: services
+        .sort((a, b) => a.data.order - b.data.order)
+        .map((s) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: `${s.data.title} renovation`, url: `${site.url}/services/${s.id}/` },
+          priceSpecification: { "@type": "PriceSpecification", minPrice: s.data.priceFrom, maxPrice: s.data.priceTo, priceCurrency: "AUD" },
+        })),
+    },
+    ...(Object.keys(site.socials).length ? { sameAs: Object.values(site.socials) } : {}),
+  };
+}
+
+export const breadcrumbs = (items: Array<[name: string, path: string]>): Thing => ({
+  "@type": "BreadcrumbList",
+  itemListElement: [["Home", "/"] as [string, string], ...items].map(([name, path], i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name,
+    item: new URL(path, site.url).toString(),
+  })),
+});
+
+export const faqPage = (faqs: Array<{ question: string; answer: string }>): Thing => ({
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+});
+
+/** One JSON-LD script with an @graph. `<` is escaped so content can never close the script tag. */
+export const graph = (things: Thing[]) => JSON.stringify({ "@context": "https://schema.org", "@graph": things }).replace(/</g, "\\u003c");

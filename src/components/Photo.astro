@@ -1,0 +1,78 @@
+---
+/**
+ * Renders a photo from the photo library. Local files go through astro:assets (AVIF/WebP, responsive).
+ * Unsplash photos are hotlinked from images.unsplash.com (imgix) with a responsive srcset, as the
+ * Unsplash API guidelines require; credits are listed on /credits/.
+ */
+import { Picture } from "astro:assets";
+import { getEntry, type CollectionEntry } from "astro:content";
+
+interface Props {
+  photo: CollectionEntry<"photos"> | { id: string; collection: "photos" } | string;
+  /** Width / height, e.g. 4/3. Crops to this ratio. */
+  ratio?: number;
+  sizes: string;
+  widths?: number[];
+  priority?: boolean;
+  class?: string;
+}
+const { photo, ratio = 4 / 3, sizes, widths = [400, 640, 900, 1200, 1600], priority = false, class: className } = Astro.props;
+const entry = typeof photo === "string" ? await getEntry("photos", photo) : "data" in photo ? photo : await getEntry(photo);
+if (!entry) throw new Error(`Unknown photo ${JSON.stringify(photo)}`);
+const { alt, file, unsplash } = entry.data;
+const loading = priority ? "eager" : "lazy";
+const fetchpriority = priority ? "high" : undefined;
+
+let remote: { src: string; srcset: string; width: number; height: number } | undefined;
+if (unsplash) {
+  const usable = widths.filter((w) => w <= unsplash.width);
+  const top = usable.at(-1) ?? 1200;
+  const url = (w: number) => {
+    const u = new URL(unsplash.url);
+    u.searchParams.set("w", String(w));
+    u.searchParams.set("h", String(Math.round(w / ratio)));
+    u.searchParams.set("fit", "crop");
+    u.searchParams.set("auto", "format");
+    u.searchParams.set("q", "70");
+    return u.toString();
+  };
+  remote = { src: url(top), srcset: usable.map((w) => `${url(w)} ${w}w`).join(", "), width: top, height: Math.round(top / ratio) };
+}
+const localWidths = file ? widths.filter((w) => w <= file.width) : [];
+const localW = localWidths.at(-1) ?? 1200;
+---
+
+{
+  remote ? (
+    <img
+      class={className}
+      src={remote.src}
+      srcset={remote.srcset}
+      sizes={sizes}
+      width={remote.width}
+      height={remote.height}
+      alt={alt}
+      loading={loading}
+      decoding="async"
+      fetchpriority={fetchpriority}
+      style={unsplash?.color ? `background-color:${unsplash.color}` : undefined}
+    />
+  ) : (
+    file && (
+      <Picture
+        class={className}
+        src={file}
+        alt={alt}
+        formats={["avif", "webp"]}
+        widths={localWidths}
+        sizes={sizes}
+        width={localW}
+        height={Math.round(localW / ratio)}
+        fit="cover"
+        loading={loading}
+        decoding="async"
+        fetchpriority={fetchpriority}
+      />
+    )
+  )
+}

@@ -25,3 +25,4 @@ coverage/
 .idea/
 test-results/
 playwright-report/
+lighthouse/
