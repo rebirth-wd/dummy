@@ -18,6 +18,22 @@ test("filters projects by room and style, and keeps the filter in the URL", asyn
   await expect(cards).toHaveCount(total);
 });
 
+test("JS-only filter controls do not shift the layout on load", async ({ page }) => {
+  await page.goto("/projects/");
+  await page.waitForLoadState("load");
+  const cls = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let total = 0;
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) total += e.value;
+        }).observe({ type: "layout-shift", buffered: true });
+        setTimeout(() => resolve(total), 500);
+      }),
+  );
+  expect(cls).toBeLessThan(0.01);
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("all projects show and the filter UI is hidden", async ({ page }) => {
