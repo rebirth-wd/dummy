@@ -1,0 +1,19 @@
+---
+/** "Photo: Name on Unsplash" credit, as the Unsplash API guidelines ask. Renders nothing for local photos. */
+import { getEntry } from "astro:content";
+interface Props {
+  photo: { id: string; collection: "photos" } | string;
+}
+const { photo } = Astro.props;
+const entry = typeof photo === "string" ? await getEntry("photos", photo) : await getEntry(photo);
+const u = entry?.data.unsplash;
+const ref = "?utm_source=rebirth_dummy&utm_medium=referral";
+---
+
+{
+  u && (
+    <p class="photo-credit">
+      Photo: <a href={`${u.authorUrl}${ref}`}>{u.author}</a> on <a href={`https://unsplash.com/${ref}`}>Unsplash</a>
+    </p>
+  )
+}

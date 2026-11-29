@@ -1,0 +1,45 @@
+---
+/** Mobile menu sheet, opened from the dock. Without JS the dock's Menu link jumps to the footer menu. */
+import Icon from "./Icon.astro";
+import { ctaNav, isCurrent, primaryNav } from "../lib/nav";
+const path = Astro.url.pathname;
+---
+
+<dialog class="ds-dialog menu-sheet" id="menu-dialog" aria-labelledby="menu-title">
+  <div class="menu-sheet__head">
+    <h2 id="menu-title">Menu</h2>
+    <form method="dialog"><button class="ds-button ds-button--ghost" type="submit"><Icon name="close" size={18} /> Close</button></form>
+  </div>
+  <nav aria-labelledby="menu-title">
+    <ul class="ds-dialog__list">
+      <li><a class="ds-dialog__item" href="/" aria-current={path === "/" ? "page" : undefined}>Home</a></li>
+      {
+        primaryNav.map((i) => (
+          <li>
+            <a class="ds-dialog__item" href={i.href} aria-current={isCurrent(path, i.href) ? "page" : undefined}>
+              {i.label}
+            </a>
+          </li>
+        ))
+      }
+      <li><a class="ds-dialog__item" href={ctaNav.href}>{ctaNav.label}</a></li>
+      <li><button class="ds-dialog__item menu-sheet__search" type="button" data-search-open hidden>Search the site</button></li>
+    </ul>
+  </nav>
+</dialog>
+
+<script>
+  const menu = document.getElementById("menu-dialog") as HTMLDialogElement;
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-menu-open]")) {
+    a.setAttribute("role", "button");
+    a.setAttribute("aria-haspopup", "dialog");
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      menu.showModal();
+    });
+  }
+  menu.querySelector(".menu-sheet__search")?.addEventListener("click", () => menu.close());
+  menu.addEventListener("click", (e) => {
+    if (e.target === menu) menu.close();
+  });
+</script>

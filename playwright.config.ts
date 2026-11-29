@@ -8,6 +8,7 @@ export default defineConfig({
   retries: 0,
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL: "http://localhost:4321", trace: "off" },
+  testMatch: "**/*.spec.ts",
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },

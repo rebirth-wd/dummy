@@ -1,0 +1,133 @@
+# Photo library. `file:` = local image (astro:assets, best for a client's own photos).
+# `unsplash:` = Unsplash photo, hotlinked from images.unsplash.com and credited on /credits/ (Unsplash API guidelines).
+# Picked via the Unsplash API on 2026-11-29; download events tracked per the API terms.
+- id: bulimba-kitchen
+  alt: "Bright kitchen with a long marble island, bar stools and white cabinetry"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1682888813913-e13f18692019?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBraXRjaGVuJTIwaXNsYW5kfGVufDB8MHx8fDE3OTU5MTYwOTl8MA&ixlib=rb-4.1.0"
+    width: 6240
+    height: 4160
+    color: "#c0c0c0"
+    author: "Zac Gudakov"
+    authorUrl: https://unsplash.com/@zacgudakov
+    page: https://unsplash.com/photos/a-large-kitchen-with-a-marble-island-and-white-cabinets-o-uPDNNSsDA
+- id: bulimba-kitchen-2
+  alt: "Walk-in pantry with white open shelving"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1668911491507-be365acf69ee?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHwxfHx3YWxrLWluJTIwcGFudHJ5fGVufDB8MHx8fDE3OTU5MTYxMjF8MA&ixlib=rb-4.1.0"
+    width: 6717
+    height: 4478
+    color: "#a6a6a6"
+    author: "Point3D Commercial Imaging Ltd."
+    authorUrl: https://unsplash.com/@3dottawa
+    page: https://unsplash.com/photos/a-white-kitchen-with-white-shelves-i83BP0Gsyyw
+- id: new-farm-ensuite
+  alt: "Warm ensuite with a timber double vanity, round mirrors and a freestanding bath"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1781344334947-60c704bafd51?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHwxNXx8bWluaW1hbGlzdCUyMGJhdGhyb29tJTIwb2FrJTIwdmFuaXR5fGVufDB8MHx8fDE3OTU5MTYxMjF8MA&ixlib=rb-4.1.0"
+    width: 8640
+    height: 5760
+    color: "#c0a68c"
+    author: "Ibrar Tariq"
+    authorUrl: https://unsplash.com/@stellar_shotsstudio
+    page: https://unsplash.com/photos/modern-bathroom-with-double-sinks-freestanding-tub-and-wooden-accents-M6a_MWnHJd4
+- id: new-farm-ensuite-2
+  alt: "Recessed shower niche in large-format stone-look tiles"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1749137315764-4f6a62ea23ba?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHw0fHx3YWxrJTIwaW4lMjBzaG93ZXIlMjBuaWNoZXxlbnwwfDB8fHwxNzk1OTE2MTIxfDA&ixlib=rb-4.1.0"
+    width: 6240
+    height: 4160
+    color: "#c0a68c"
+    author: "Valeriia Miller"
+    authorUrl: https://unsplash.com/@valeriiamiller
+    page: https://unsplash.com/photos/cosmetics-are-neatly-arranged-in-a-tiled-shelf-EuHEje5zXz4
+- id: ascot-laundry
+  alt: "Laundry with white shaker cabinets, a sink and a front-loading washer"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1682888818612-1c18ebecf3ec?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHwxfHxsYXVuZHJ5JTIwcm9vbSUyMGNhYmluZXRzfGVufDB8MHx8fDE3OTU5MTYxMjF8MA&ixlib=rb-4.1.0"
+    width: 6240
+    height: 4160
+    color: "#c0c0c0"
+    author: "Zac Gudakov"
+    authorUrl: https://unsplash.com/@zacgudakov
+    page: https://unsplash.com/photos/a-laundry-room-with-a-sink-and-a-washer-and-dryer-upiqQpeUCYU
+- id: paddington-kitchen
+  alt: "Kitchen with soft green shaker cabinets, brass tapware and a window over the sink"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1652918320926-3ea79953c717?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHw4fHxzaGFrZXIlMjBraXRjaGVuJTIwZ3JlZW4lMjBjYWJpbmV0c3xlbnwwfDB8fHwxNzk1OTE2MTIxfDA&ixlib=rb-4.1.0"
+    width: 5975
+    height: 3624
+    color: "#d9d9c0"
+    author: "Decima Athens"
+    authorUrl: https://unsplash.com/@decimaandathens
+    page: https://unsplash.com/photos/a-kitchen-with-green-cabinets-and-white-counter-tops-86C3jAAnGeM
+- id: paddington-kitchen-2
+  alt: "White clawfoot bath with brass tapware under a window"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1783377996788-c12d1242a87e?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHw0fHxjbGF3Zm9vdCUyMGJhdGh0dWIlMjBiYXRocm9vbXxlbnwwfDB8fHwxNzk1OTE2MTIxfDA&ixlib=rb-4.1.0"
+    width: 6000
+    height: 4000
+    color: "#c0c0c0"
+    author: "Franco Debartolo"
+    authorUrl: https://unsplash.com/@francotheshooter
+    page: https://unsplash.com/photos/elegant-white-clawfoot-bathtub-with-gold-fixtures-in-a-bathroom-srC_uUYWYc0
+- id: camp-hill-bathroom
+  alt: "Family bathroom with a freestanding bath and a long timber double vanity"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1771372012124-f7696f374a5a?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHw1fHxtaW5pbWFsaXN0JTIwYmF0aHJvb20lMjBvYWslMjB2YW5pdHl8ZW58MHwwfHx8MTc5NTkxNjEyMXww&ixlib=rb-4.1.0"
+    width: 7008
+    height: 4672
+    color: "#c0a6a6"
+    author: "GoodLifeConstruction"
+    authorUrl: https://unsplash.com/@goodlifeconstruction
+    page: https://unsplash.com/photos/modern-bathroom-with-freestanding-tub-and-double-vanity-p9A8tpM93Hk
+- id: camp-hill-bathroom-2
+  alt: "Two timber vanities with oval mirrors and brass tapware"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1771681278446-6f8eb0c7323f?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHw5fHxtaW5pbWFsaXN0JTIwYmF0aHJvb20lMjBvYWslMjB2YW5pdHl8ZW58MHwwfHx8MTc5NTkxNjEyMXww&ixlib=rb-4.1.0"
+    width: 3400
+    height: 2267
+    color: "#c0c0a6"
+    author: "Clay Banks"
+    authorUrl: https://unsplash.com/@claybanks
+    page: https://unsplash.com/photos/two-wooden-vanities-with-oval-mirrors-and-gold-fixtures-7Z2OTozIY_0
+- id: hawthorne-kitchen
+  alt: "Kitchen with walnut-toned cabinets and a speckled stone benchtop"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1781249144389-4174c1164955?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHw4fHx3YWxudXQlMjBraXRjaGVuJTIwbWlkJTIwY2VudHVyeXxlbnwwfDB8fHwxNzk1OTE2MTIyfDA&ixlib=rb-4.1.0"
+    width: 6208
+    height: 4139
+    color: "#a6a6a6"
+    author: "Irena Oze"
+    authorUrl: https://unsplash.com/@iistyle
+    page: https://unsplash.com/photos/modern-kitchen-with-dark-cabinets-stone-countertops-and-breakfast-bar-Tf5QDU9xxMU
+- id: wilston-bathroom
+  alt: "Bright white bathroom with a bath, black tapware and a window"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1649083047090-fd89bf55b893?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHwxMXx8d2FsayUyMGluJTIwc2hvd2VyJTIwbmljaGV8ZW58MHwwfHx8MTc5NTkxNjEyMXww&ixlib=rb-4.1.0"
+    width: 5000
+    height: 3333
+    color: "#c0c0c0"
+    author: "Bailey Alexander"
+    authorUrl: https://unsplash.com/@baileyal3xander
+    page: https://unsplash.com/photos/a-white-bathroom-with-a-tub-and-a-window-PuS1Z7GgFsA
+- id: ashgrove-kitchen
+  alt: "White kitchen with timber open shelves and a dining table"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1609347744425-175ecbd3cc0e?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHwyfHx3aGl0ZSUyMGNvYXN0YWwlMjBraXRjaGVuJTIwb3BlbiUyMHNoZWx2aW5nfGVufDB8MHx8fDE3OTU5MTYxMjF8MA&ixlib=rb-4.1.0"
+    width: 6646
+    height: 4431
+    color: "#d9c0c0"
+    author: "Jakob Owens"
+    authorUrl: https://unsplash.com/@jakobowens1
+    page: https://unsplash.com/photos/black-flat-screen-tv-on-white-wooden-tv-rack-DJV40FsmPSg
+- id: about-workshop
+  alt: "Timber workshop with benches and hand tools"
+  unsplash:
+    url: "https://images.unsplash.com/photo-1590880795696-20c7dfadacde?ixid=M3w4NTc5MTN8MHwxfHNlYXJjaHwxfHxjYXJwZW50ZXIlMjB3b3Jrc2hvcHxlbnwwfDB8fHwxNzk1OTE2MTIyfDA&ixlib=rb-4.1.0"
+    width: 3888
+    height: 2592
+    color: "#260c0c"
+    author: "Adam Patterson"
+    authorUrl: https://unsplash.com/@adampatterson
+    page: https://unsplash.com/photos/brown-wooden-table-with-white-printer-papers-v13x0qU4afA

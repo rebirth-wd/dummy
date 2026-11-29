@@ -1,0 +1,75 @@
+# FAQs. `home: true` shows on the home page. All appear on /faq/ with FAQPage schema.
+- id: kitchen-cost
+  order: 1
+  topic: Cost
+  home: true
+  question: How much does a kitchen renovation cost in Brisbane?
+  answer: Most of our kitchens land between $45,000 and $120,000. Layout changes, joinery finish, benchtop material and appliances drive most of the difference. Moving plumbing or walls adds cost; keeping the footprint saves it. Our "Get a price" form gives you a ballpark range in about a minute, and the in-home consult turns it into a fixed, line-by-line quote.
+- id: bathroom-cost
+  order: 2
+  topic: Cost
+  home: true
+  question: How much does a bathroom renovation cost?
+  answer: Main bathrooms are usually $32,000 to $65,000, ensuites $25,000 to $45,000 and laundries $15,000 to $30,000. Size, tile choice and whether you keep the existing layout matter most.
+- id: fixed-price
+  order: 3
+  topic: Cost
+  question: Is the quote a fixed price?
+  answer: Yes. After the design consult you get a fixed-price contract with every item listed. The only variations are ones you ask for, or hidden problems we find once walls are open (like termite damage or rotten subfloor), and we photograph and price those before doing any extra work.
+- id: deposit
+  order: 4
+  topic: Cost
+  question: How much deposit do you take?
+  answer: Queensland law caps deposits on domestic building contracts. On jobs over $20,000 it is 5%. After that you pay in stages as work is completed, never in advance.
+- id: how-long
+  order: 5
+  topic: Process
+  home: true
+  question: How long will I be without a kitchen or bathroom?
+  answer: Kitchens take 4 to 6 weeks on site, bathrooms 3 to 4 weeks, ensuites 2 to 3 and laundries 1 to 2. Joinery and stone are measured and made before we start demolition, so the room is out of action for as little time as possible. We can set up a temporary kitchen with a sink and bench if you are staying home.
+- id: lead-time
+  order: 6
+  topic: Process
+  question: How far ahead are you booked?
+  answer: Usually 8 to 12 weeks from signed contract to start date. Design and approvals happen in that window, so it is not dead time.
+- id: live-in
+  order: 7
+  topic: Process
+  question: Can we stay in the house during the renovation?
+  answer: Most clients do. We seal off the work area with dust barriers, protect floors, and clean up every afternoon. If you only have one bathroom we plan the job to keep a working toilet available, or arrange a site toilet.
+- id: updates
+  order: 8
+  topic: Process
+  question: How will I know what is happening on site?
+  answer: One site lead runs your job and sends a short update with photos every Friday, plus the plan for next week. You can call or message them directly.
+- id: design
+  order: 9
+  topic: Design
+  home: true
+  question: Do you help with design, or do I need a designer?
+  answer: Design is included. Mia, our interior designer, runs the first consult, draws the layout, produces 3D renders and helps you choose every finish from samples in our Newstead showroom. If you already have a designer or architect, we are happy to build from their plans.
+- id: queenslander
+  order: 10
+  topic: Design
+  question: Do you work on Queenslanders and older homes?
+  answer: Yes, about half our jobs are in pre-war homes in suburbs like Paddington, Ashgrove and New Farm. We know how to deal with uneven floors, VJ walls and timber stumps, and we always allow for what might be behind the old linings.
+- id: appliances
+  order: 11
+  topic: Design
+  question: Can you supply the appliances?
+  answer: Yes, at trade price, and we coordinate delivery so they arrive the week they are needed. You are also welcome to buy your own; we will install them to the manufacturer's specs.
+- id: licence
+  order: 12
+  topic: Trust
+  question: Are you licensed and insured?
+  answer: Yes. In Queensland, residential building work over $3,300 must be done by a QBCC-licensed contractor, and the QBCC Home Warranty Scheme covers your job. We also hold public liability insurance and use licensed plumbers, electricians and waterproofers. Licence numbers are in the footer and on every quote.
+- id: warranty
+  order: 13
+  topic: Trust
+  question: What warranty do I get?
+  answer: Our workmanship warranty is 6 years, on top of your statutory rights and the manufacturers' warranties on products and appliances. Warranty questions get a reply the same business day.
+- id: areas
+  order: 14
+  topic: Trust
+  question: Which suburbs do you cover?
+  answer: Brisbane's inner suburbs, from Wynnum and Manly in the east to Toowong and Bardon in the west, and from Clayfield south to Annerley. If you are a little further out, ask anyway.

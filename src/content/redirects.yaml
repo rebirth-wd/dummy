@@ -1,0 +1,18 @@
+# Old URL -> new URL. Applied by Cloudflare Workers static assets (dist/_redirects). Default status 301.
+# A client rebuild lists its old site's URLs here so search rankings and bookmarks carry over.
+- from: /contact
+  to: /get-a-price/
+- from: /contact-us
+  to: /get-a-price/
+- from: /quote
+  to: /get-a-price/
+- from: /gallery
+  to: /projects/
+- from: /our-work
+  to: /projects/
+- from: /kitchens
+  to: /services/kitchens/
+- from: /bathrooms
+  to: /services/bathrooms/
+- from: /about-us
+  to: /about/

@@ -1,7 +1,21 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // Clone-and-swap file 4 of 4: Worker name and routes per client.
   "name": "rebirth-dummy",
   "compatibility_date": "2026-11-20",
-  // D8/D13: Workers static assets. Phase 4 adds a Worker entry for /api/contact (D6).
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+  // D8/D13: Workers static assets serve the Astro build. The Worker only runs for /api/* (D6 fallback form).
+  "main": "worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // Secrets (wrangler secret put): RESEND_API_KEY, CONTACT_TO. Until a domain is verified in Resend,
+  // CONTACT_FROM must stay onboarding@resend.dev and CONTACT_TO must be the Resend account's own address.
+  "vars": { "CONTACT_FROM": "Calder + Vale website <onboarding@resend.dev>" }
+  // "routes": [{ "pattern": "www.example.com.au", "custom_domain": true }]
 }

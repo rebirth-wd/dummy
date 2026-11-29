@@ -2,3 +2,6 @@
 # In the deployed Worker set it with `wrangler secret put RESEND_API_KEY`.
 # Tests must mock Resend; never send real email from tests.
 RESEND_API_KEY=re_xxx
+# Inbox that receives fallback-form enquiries. Until a domain is verified in Resend this must be
+# the Resend account's own address (onboarding@resend.dev can only send there).
+CONTACT_TO=you@example.com

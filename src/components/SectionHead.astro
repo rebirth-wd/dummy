@@ -1,0 +1,17 @@
+---
+interface Props {
+  eyebrow?: string;
+  heading: string;
+  lead?: string;
+  id?: string;
+  level?: 1 | 2;
+}
+const { eyebrow, heading, lead, id, level = 2 } = Astro.props;
+const H = `h${level}` as "h1" | "h2";
+---
+
+<div class="ds-section__head">
+  {eyebrow && <span class="ds-eyebrow">{eyebrow}</span>}
+  <H class="ds-section__title" id={id}>{heading}</H>
+  {lead && <p class="ds-lead">{lead}</p>}
+</div>

@@ -1,0 +1,5 @@
+# Fictional team. No photos: initials avatars are used until a client supplies real ones.
+- { id: sam, order: 1, name: Sam Calder, role: Co-founder, licensed builder, bio: "Twenty years on the tools, the last twelve running kitchen and bathroom jobs across Brisbane's inner suburbs. Sam visits every site at least twice a week." }
+- { id: mia, order: 2, name: Mia Vale, role: Co-founder, interior designer, bio: "Mia runs design: the first consult, the 3D renders and every material choice. She keeps a library of samples in the Newstead showroom." }
+- { id: josh, order: 3, name: Josh T., role: Site lead, bio: "Josh runs the day-to-day on site, keeps trades on schedule and sends your Friday update. Former cabinetmaker." }
+- { id: leilani, order: 4, name: Leilani M., role: Client care, bio: "Leilani books consults, answers the phone and makes sure warranty questions get a reply the same day." }

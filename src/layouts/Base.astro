@@ -1,13 +1,37 @@
 ---
 import "@rebirth-wd/design-system/styles.css";
 import "../styles/tokens.css";
+import "../styles/site.css";
+import { getImage } from "astro:assets";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import Dock from "../components/Dock.astro";
+import SearchPalette from "../components/SearchPalette.astro";
+import MenuSheet from "../components/MenuSheet.astro";
+import ogDefault from "../assets/photos/og-default.png";
 import { site } from "../site.config";
+import { themes } from "@rebirth-wd/design-system";
+import { graph, localBusiness } from "../lib/schema";
 
 interface Props {
   title: string;
-  description?: string;
+  description: string;
+  /** Absolute or root-relative social image URL. Defaults to the site card. */
+  image?: string;
+  /** Extra JSON-LD objects for this page (LocalBusiness is always included). */
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+  type?: "website" | "article";
 }
-const { title, description = `${site.businessName}, Brisbane` } = Astro.props;
+const { title, description, image, schema = [], noindex = false, type = "website" } = Astro.props;
+const fullTitle = Astro.url.pathname === "/" ? `${site.businessName} | ${title}` : `${title} | ${site.businessName}`;
+const canonical = new URL(Astro.url.pathname, site.url).toString();
+const og = image ?? (await getImage({ src: ogDefault, format: "png", width: 1200 })).src;
+const ogUrl = new URL(og, site.url).toString();
+const ld = graph([await localBusiness(ogUrl), ...schema]);
+
+// Preload the two self-hosted variable fonts (latin subset) so text renders in brand type first paint.
+const fonts = Object.values(import.meta.glob<string>("../styles/fonts/*.woff2", { query: "?url", import: "default", eager: true }));
 ---
 
 <!doctype html>
@@ -15,19 +39,34 @@ const { title, description = `${site.businessName}, Brisbane` } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <title>{title} | {site.businessName}</title>
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <meta name="theme-color" content={themes.site.bg} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.businessName} />
+    <meta property="og:locale" content="en_AU" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={ld} />
   </head>
-  <body class="ds-root">
+  <body class="ds-root ds-has-dock">
     <a class="ds-skip-link" href="#main">Skip to content</a>
-    <header class="ds-container">
-      <nav aria-label="Main"><a href="/">{site.businessName}</a></nav>
-    </header>
-    <main id="main" class="ds-container" tabindex="-1">
+    <Nav />
+    <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="ds-container">
-      <p>{site.businessName} · ABN {site.abn}</p>
-    </footer>
+    <Footer />
+    <Dock />
+    <MenuSheet />
+    <SearchPalette />
   </body>
 </html>

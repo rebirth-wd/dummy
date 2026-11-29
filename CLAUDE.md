@@ -2,7 +2,7 @@
 
 Demo site for a fictional premium kitchen and bathroom renovator in Brisbane. It is the sales demo, Pulse tenant #1, and the template for every client rebuild. Cross-repo rules (budget, workflow, compliance, phases) are in the project instructions; this file covers this repo only. Decisions are in rebirth-wd/rebirth-pulse DECISIONS.md (site: D6, D8, D13, D14).
 
-> Status: scaffolded in Phase 3 (one placeholder home page, 404, CI). Pages, content collections and `/api/contact` are built in Phase 4.
+> Status: Phase 4 built. All V1 pages, content collections, `/api/contact` Worker, CI (tests + Lighthouse) and deploy-on-main to workers.dev. The Pulse widget mounts into `<pulse-enquiry>` on Get a price in Phase 5.
 
 ## Stack
 
@@ -31,8 +31,8 @@ Playwright is pinned to `1.63.0` (with an `overrides` entry for `playwright-core
 ## Clone-and-swap template
 
 A new client site is a clone of this repo plus edits to these files only:
-1. `src/content/` : all copy, services, projects, FAQs, suburbs, reviews, images (content collections).
-2. `src/styles/tokens.css`: brand overrides of design-system tokens.
+1. `src/content/` : all copy (`pages.ts`), services, projects, FAQs, suburbs, testimonials, team, legal, `photos.yaml` (image library) and `redirects.yaml` (old URL map, written to `dist/_redirects`).
+2. `src/styles/tokens.css`: brand overrides of design-system tokens and the `@font-face` rules (fonts in `src/styles/fonts/`, OFL licences beside them).
 3. `src/site.config.ts`: business name, ABN, phone, email, address, socials, and the **Pulse site key** (public, not a secret).
 4. `wrangler.jsonc`: Worker name and routes.
 If a client change needs edits outside these files, the template is missing a setting: add the setting here, do not fork the code.
@@ -45,10 +45,17 @@ Brief allows 5 to 7 pages. Proposed (confirm with Alex): Home, Services (kitchen
 
 - WCAG 2.2 AA: visible focus, 24px targets, labels on every field, contrast checked against tokens, skip link, landmarks.
 - Reduced motion: every transition and animation is off under `prefers-reduced-motion: reduce`. View transitions too.
-- Lighthouse mobile 95+ in all four categories. Images via `astro:assets`, fonts self-hosted and preloaded, no third-party scripts except the Pulse widget.
+- Lighthouse mobile 95+ in all four categories (`npm run lighthouse` against a running preview; CI job `lighthouse` enforces it). Local images via `astro:assets`; Unsplash photos are hotlinked from images.unsplash.com with an imgix srcset, as the Unsplash API terms require, and credited on the project page and `/credits/`. Fonts self-hosted and preloaded, no third-party scripts except the Pulse widget.
 - Forms: Privacy Act consent wording and a link to the privacy policy.
 
+## Deploy
+
+- `.github/workflows/deploy.yml` runs `wrangler deploy` on every push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
+- Worker secrets `RESEND_API_KEY` and `CONTACT_TO` are set with `wrangler secret put`. Without them `/api/contact` returns 503 with a "please call us" page; the form still validates.
+
 ## Testing
+
+- `npm run test:unit`: vitest for `worker/` (the contact endpoint, Resend mocked) and `src/integrations/` (redirects).
 
 - Playwright against `astro preview` or `wrangler dev` on localhost: pages render, nav and enquiry flow work with and without JS, axe has no violations, reduced-motion is honoured.
 - Mock the Pulse API and Resend in tests. Turnstile test keys only.

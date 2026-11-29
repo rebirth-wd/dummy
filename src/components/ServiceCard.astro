@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Photo from "./Photo.astro";
+import { priceRange } from "../lib/format";
+interface Props {
+  service: CollectionEntry<"services">;
+  headingLevel?: 2 | 3;
+}
+const { service, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as "h2" | "h3";
+const d = service.data;
+---
+
+<article class="ds-media-card">
+  <div class="ds-media-card__media"><Photo photo={d.photo} sizes="(min-width: 72rem) 22rem, (min-width: 40rem) 45vw, 92vw" widths={[400, 640, 900]} /></div>
+  <div class="ds-media-card__body">
+    <H class="ds-media-card__title"><a href={`/services/${service.id}/`}>{d.title}</a></H>
+    <p class="ds-media-card__meta">Typically {priceRange(d.priceFrom, d.priceTo)} · {d.duration}</p>
+    <p>{d.summary}</p>
+  </div>
+</article>

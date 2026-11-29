@@ -1,0 +1,87 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { pages } from "../../content/pages";
+import { breadcrumbs } from "../../lib/schema";
+import { titleCase } from "../../lib/format";
+const p = pages.projects;
+const projects = (await getCollection("projects")).sort((a, b) => +b.data.completed - +a.data.completed);
+const roomsUsed = [...new Set(projects.map((pr) => pr.data.room))];
+const stylesUsed = [...new Set(projects.map((pr) => pr.data.style))];
+---
+
+<Base title={p.title} description={p.description} schema={[breadcrumbs([[p.title, "/projects/"]])]}>
+  <div class="ds-container">
+    <header class="page-head">
+      <span class="ds-eyebrow">{p.eyebrow}</span>
+      <h1>{p.heading}</h1>
+      <p class="ds-lead">{p.lead}</p>
+    </header>
+
+    <!-- Filters enhance with JS; without JS every project shows. -->
+    <div class="filters" data-filters hidden>
+      <fieldset>
+        <legend>Room</legend>
+        <button class="ds-chip" type="button" data-filter="room" data-value="" aria-pressed="true">All</button>
+        {roomsUsed.map((r) => <button class="ds-chip" type="button" data-filter="room" data-value={r} aria-pressed="false">{titleCase(r)}</button>)}
+      </fieldset>
+      <fieldset>
+        <legend>Style</legend>
+        <button class="ds-chip" type="button" data-filter="style" data-value="" aria-pressed="true">All</button>
+        {stylesUsed.map((s) => <button class="ds-chip" type="button" data-filter="style" data-value={s} aria-pressed="false">{titleCase(s)}</button>)}
+      </fieldset>
+      <p class="ds-hint" id="filter-status" aria-live="polite">Showing all {projects.length} projects</p>
+    </div>
+
+    <ul class="ds-grid plain-list" id="project-list">
+      {projects.map((pr) => <li data-room={pr.data.room} data-style={pr.data.style}><ProjectCard project={pr} headingLevel={2} /></li>)}
+    </ul>
+    <p class="ds-alert" id="filter-empty" hidden>No projects match those filters yet. <button class="ds-button ds-button--soft" type="button" data-filter-reset>Show all</button></p>
+  </div>
+  <CtaBand />
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-filters]");
+  const items = [...document.querySelectorAll<HTMLLIElement>("#project-list > li")];
+  const status = document.getElementById("filter-status")!;
+  const empty = document.getElementById("filter-empty")!;
+  if (root) {
+    root.hidden = false;
+    const params = new URL(location.href).searchParams;
+    const state: Record<string, string> = { room: params.get("room") ?? "", style: params.get("style") ?? "" };
+    const apply = () => {
+      for (const b of root.querySelectorAll<HTMLButtonElement>("[data-filter]")) {
+        b.setAttribute("aria-pressed", String(state[b.dataset.filter!] === b.dataset.value));
+      }
+      let shown = 0;
+      for (const li of items) {
+        const ok = (!state.room || li.dataset.room === state.room) && (!state.style || li.dataset.style === state.style);
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      empty.hidden = shown > 0;
+      status.textContent = shown === items.length ? `Showing all ${shown} projects` : `Showing ${shown} of ${items.length} projects`;
+      const url = new URL(location.href);
+      for (const k of ["room", "style"]) {
+        if (state[k]) url.searchParams.set(k, state[k]);
+        else url.searchParams.delete(k);
+      }
+      history.replaceState(null, "", url);
+    };
+    root.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-filter]");
+      if (!b) return;
+      state[b.dataset.filter!] = b.dataset.value!;
+      apply();
+    });
+    document.querySelector("[data-filter-reset]")?.addEventListener("click", () => {
+      state.room = "";
+      state.style = "";
+      apply();
+    });
+    apply();
+  }
+</script>

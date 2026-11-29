@@ -1,0 +1,34 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+const photos = await getCollection("photos");
+const unsplash = photos.filter((p) => p.data.unsplash);
+const ref = "?utm_source=rebirth_dummy&utm_medium=referral";
+---
+
+<Base title="Photo credits" description="Credits for the photos used on this site." noindex>
+  <div class="ds-container">
+    <header class="page-head"><h1>Photo credits</h1></header>
+    <div class="ds-prose">
+      <p>Fonts: Bricolage Grotesque and Figtree, both under the SIL Open Font License 1.1, self-hosted.</p>
+      {
+        unsplash.length > 0 ? (
+          <>
+            <p>
+              Photos from <a href={`https://unsplash.com/${ref}`}>Unsplash</a>, used under the <a href="https://unsplash.com/license">Unsplash License</a>. Thank you to:
+            </p>
+            <ul>
+              {unsplash.map((p) => (
+                <li>
+                  <a href={`${p.data.unsplash!.page}${ref}`}>{p.data.alt}</a> by <a href={`${p.data.unsplash!.authorUrl}${ref}`}>{p.data.unsplash!.author}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>All images on this site are placeholders made for the demo.</p>
+        )
+      }
+    </div>
+  </div>
+</Base>

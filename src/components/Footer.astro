@@ -1,0 +1,46 @@
+---
+import { getCollection } from "astro:content";
+import Logo from "./Logo.astro";
+import { site } from "../site.config";
+import { ctaNav, primaryNav } from "../lib/nav";
+const services = (await getCollection("services")).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+
+<footer class="ds-footer">
+  <div class="ds-container">
+    <div class="ds-footer__grid">
+      <div>
+        <Logo />
+        <p>{site.tagline}. Design and build, one crew, fixed prices.</p>
+      </div>
+      <nav aria-labelledby="site-menu">
+        <h2 id="site-menu" tabindex="-1">Menu</h2>
+        <ul>
+          <li><a href="/">Home</a></li>
+          {primaryNav.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+          <li><a href={ctaNav.href}>{ctaNav.label}</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-services">
+        <h2 id="footer-services">Services</h2>
+        <ul>{services.map((s) => <li><a href={`/services/${s.id}/`}>{s.data.title}</a></li>)}</ul>
+      </nav>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href={`tel:${site.phone.tel}`}>{site.phone.display}</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li>{site.address.street}, {site.address.locality} {site.address.region} {site.address.postcode}</li>
+          {site.hours.map((h) => <li>{h.label}</li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="ds-footer__legal">
+      <p>
+        © {year} {site.legalName} · ABN {site.abn} · {site.licence} · <a href="/privacy/">Privacy policy</a> · <a href="/credits/">Photo credits</a>
+      </p>
+      <p>Demo site for a fictional business, built by Rebirth Web Design.</p>
+    </div>
+  </div>
+</footer>

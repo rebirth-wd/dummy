@@ -1,0 +1,24 @@
+---
+import { getEntry, render } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { pages } from "../content/pages";
+import { site } from "../site.config";
+const doc = (await getEntry("legal", "privacy"))!;
+const { Content } = await render(doc);
+---
+
+<Base title={pages.privacy.title} description={pages.privacy.description}>
+  <div class="ds-container">
+    <header class="page-head">
+      <h1>{doc.data.title}</h1>
+      <p class="ds-hint">Last updated {doc.data.updated.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}</p>
+    </header>
+    <div class="ds-prose">
+      <Content />
+      <p>
+        {site.legalName}<br />
+        <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a>
+      </p>
+    </div>
+  </div>
+</Base>
