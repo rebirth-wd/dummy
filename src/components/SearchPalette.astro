@@ -91,7 +91,6 @@
   });
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-search-open]")) {
-    btn.hidden = false;
     btn.addEventListener("click", open);
   }
   const kbd = document.querySelector(".ds-search-trigger kbd");

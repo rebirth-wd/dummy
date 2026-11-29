@@ -39,6 +39,8 @@ const fonts = Object.values(import.meta.glob<string>("../styles/fonts/*.woff2", 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Marks JS as available before first paint, so JS-only controls ([data-js-only]) take their space up front (no layout shift). -->
+    <script is:inline>document.documentElement.dataset.js = "";</script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
