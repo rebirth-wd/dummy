@@ -32,10 +32,10 @@ export const site = {
   socials: {} as Record<string, string>,
   /** Default social share image (src/assets path, resolved at build). */
   ogImage: "og-default",
-  /** Public Pulse site key (not a secret). Empty = widget off, the fallback form handles enquiries. Phase 5. */
-  pulseSiteKey: "",
-  /** Pulse widget script URL, used only when pulseSiteKey is set. */
-  pulseWidgetSrc: "",
+  /** Public Pulse site key (not a secret). Empty = widget off, the fallback form handles enquiries. */
+  pulseSiteKey: "pk_calder_vale_demo",
+  /** Pulse API origin the widget talks to. */
+  pulseApiBase: "https://rebirth-pulse-api.alexharris0079.workers.dev",
   /** Where the no-JS fallback form posts (D6). */
   contactEndpoint: "/api/contact",
 } as const;

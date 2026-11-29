@@ -83,7 +83,7 @@ export const pages = {
       text: "Call us during business hours. We are on the tools, so if we miss you we call back the same day.",
     },
     consent:
-      "By sending this form you agree that Calder + Vale may use these details to reply to your enquiry and prepare a quote, as set out in our privacy policy. We do not sell or share your details for marketing.",
+      "By sending this form you agree that Calder + Vale may use these details, and a record of the pages you viewed on this site before sending, to reply to your enquiry and prepare a quote, as set out in our privacy policy. We do not sell or share your details for marketing.",
     submit: "Send my enquiry",
     success: { heading: "Thanks, we have your enquiry", text: "We reply within one business day, usually sooner. If it is urgent, give us a call." },
     error: "Sorry, your enquiry did not send. Please try again, or call us.",
