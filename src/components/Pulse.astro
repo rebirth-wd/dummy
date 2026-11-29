@@ -1,0 +1,17 @@
+---
+/**
+ * Rebirth Pulse on every page (D6, D9): records the visit in the visitor's own browser (no network) and
+ * defines <pulse-enquiry>. Bundled from npm, so it is first-party JS. Off when site.pulseSiteKey is empty.
+ */
+import { site } from "../site.config";
+---
+
+{
+  site.pulseSiteKey && (
+    <script>
+      import { definePulseEnquiry, trackJourney } from "@rebirth-wd/pulse-widget";
+      trackJourney();
+      definePulseEnquiry();
+    </script>
+  )
+}

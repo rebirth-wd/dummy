@@ -2,7 +2,8 @@
 /**
  * Fallback enquiry form (D6). Plain HTML that posts to the site's own /api/contact, so it works without JS
  * and if the Pulse API is down. JS adds inline validation, a ballpark range and async submit.
- * Phase 5: when site.pulseSiteKey is set, the <pulse-enquiry> widget upgrades this mount point.
+ * When site.pulseSiteKey is set, the Pulse widget (@rebirth-wd/pulse-widget, defined in Base.astro) upgrades this
+ * mount point into the one-question flow. This form stays as the fallback if the Pulse API is unreachable.
  */
 import { getCollection } from "astro:content";
 import { site } from "../site.config";
@@ -16,7 +17,7 @@ const both = services.filter((s) => s.data.room === "kitchen" || s.data.room ===
 if (both.length === 2) ranges["kitchen-bathroom"] = priceRange(both.reduce((n, s) => n + s.data.priceFrom, 0), both.reduce((n, s) => n + s.data.priceTo, 0));
 ---
 
-<pulse-enquiry id="enquiry" site-key={site.pulseSiteKey || undefined}>
+<pulse-enquiry id="enquiry" site-key={site.pulseSiteKey || undefined} api-base={site.pulseSiteKey ? site.pulseApiBase : undefined}>
   <form class="ds-card form-card" method="post" action={site.contactEndpoint} data-enquiry-form data-ranges={JSON.stringify(ranges)}>
     <div class="ds-alert ds-alert--danger" role="alert" tabindex="-1" data-form-error hidden></div>
 
@@ -106,7 +107,6 @@ if (both.length === 2) ranges["kitchen-bathroom"] = priceRange(both.reduce((n, s
   </form>
 </pulse-enquiry>
 
-{site.pulseSiteKey && site.pulseWidgetSrc && <script is:inline type="module" src={site.pulseWidgetSrc} />}
 
 <script>
   import { validateEnquiry, type FieldErrors } from "../lib/enquiry";
