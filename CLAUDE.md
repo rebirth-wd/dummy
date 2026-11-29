@@ -9,7 +9,6 @@ Demo site for a fictional premium kitchen and bathroom renovator in Brisbane. It
 - Astro 7, static output, hosted on Cloudflare Workers static assets (not Pages).
 - One small on-demand endpoint, `/api/contact`, for the no-JS fallback form (D6). It sends via Resend direct to the business so it works if the Pulse API is down.
 - Consumes `@rebirth-wd/design-system` and `@rebirth-wd/pulse-widget` from public npm (pinned `^0.x`). Never copy their code in.
-- Until the first npm publish, `@rebirth-wd/design-system` installs from `vendor/rebirth-wd-design-system-0.1.0.tgz` (an `npm pack` of the rebirth-pulse package, unmodified). Once it is on npm: `npm i @rebirth-wd/design-system@^0.1.0` and delete `vendor/`.
 - Styles: `src/layouts/Base.astro` imports `@rebirth-wd/design-system/styles.css` then `src/styles/tokens.css`. Brand overrides go in `@layer ds.brand` on `:root`, `--ds-*` variables only.
 - Design direction: Subtropic (D14). Use design-system tokens; no hard-coded colours, fonts or spacing in pages.
 

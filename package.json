@@ -14,7 +14,7 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@rebirth-wd/design-system": "file:vendor/rebirth-wd-design-system-0.1.0.tgz",
+    "@rebirth-wd/design-system": "^0.1.0",
     "astro": "^7.4.13"
   },
   "devDependencies": {
