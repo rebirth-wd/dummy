@@ -1,0 +1,6 @@
+/* Clone-and-swap file 2 of 4: client brand overrides of @rebirth-wd/design-system tokens.
+   Override only --ds-* variables, only inside @layer ds.brand. The demo uses Subtropic defaults. */
+@layer ds.brand {
+  :root {
+  }
+}

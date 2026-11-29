@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rebirth-dummy",
+  "compatibility_date": "2026-11-20",
+  // D8/D13: Workers static assets. Phase 4 adds a Worker entry for /api/contact (D6).
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

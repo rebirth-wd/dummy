@@ -1,0 +1,33 @@
+---
+import "@rebirth-wd/design-system/styles.css";
+import "../styles/tokens.css";
+import { site } from "../site.config";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = `${site.businessName}, Brisbane` } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-AU" data-theme="site">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} | {site.businessName}</title>
+  </head>
+  <body class="ds-root">
+    <a class="ds-skip-link" href="#main">Skip to content</a>
+    <header class="ds-container">
+      <nav aria-label="Main"><a href="/">{site.businessName}</a></nav>
+    </header>
+    <main id="main" class="ds-container" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="ds-container">
+      <p>{site.businessName} · ABN {site.abn}</p>
+    </footer>
+  </body>
+</html>
