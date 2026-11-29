@@ -50,7 +50,7 @@ Brief allows 5 to 7 pages. Proposed (confirm with Alex): Home, Services (kitchen
 
 ## Deploy
 
-- `.github/workflows/deploy.yml` runs `wrangler deploy` on every push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
+- `.github/workflows/deploy.yml` runs `wrangler deploy` on every push to `main` and on manual "Run workflow" (use it after changing a secret) (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
 - Worker secrets `RESEND_API_KEY` and `CONTACT_TO` come from the GitHub secrets of the same names: the deploy workflow uploads them with `wrangler deploy --secrets-file`. Without them `/api/contact` returns 503 with a "please call us" page; the form still validates.
 
 ## Testing
