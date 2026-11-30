@@ -1,5 +1,5 @@
 {
-  "name": "rebirth-dummy",
+  "name": "pulse-site",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,7 +15,8 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "astro build && wrangler deploy",
+    "new-client": "node scripts/new-client.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

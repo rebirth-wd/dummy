@@ -1,8 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
+import { enquiryOptions } from "../src/content/options";
 import { buildEmail, handleContact, type Env } from "./index";
 
+// Whatever this client offers: the first project and a budget from src/content/options.ts.
+const project = enquiryOptions.projects[0]!;
+const budget = enquiryOptions.budgets[2]!;
+
 const env: Env = { ASSETS: { fetch: async () => new Response("asset") }, RESEND_API_KEY: "re_test", CONTACT_TO: "owner@example.com" };
-const valid = { project: "kitchen", name: "Pat Lee", email: "pat@example.com", consent: "yes", suburb: "Bulimba", budget: "$50k to $80k" };
+const valid = { project: project.value, name: "Pat Lee", email: "pat@example.com", consent: "yes", suburb: "Sampleton", budget };
 
 const post = (fields: Record<string, string>, headers: Record<string, string> = {}) => {
   const body = new FormData();
@@ -25,7 +30,7 @@ describe("POST /api/contact", () => {
     const sent = JSON.parse(String(init.body));
     expect(sent.to).toEqual(["owner@example.com"]);
     expect(sent.reply_to).toBe("pat@example.com");
-    expect(sent.subject).toBe("New enquiry: Kitchen in Bulimba (Pat Lee)");
+    expect(sent.subject).toBe(`New enquiry: ${project.label} in Sampleton (Pat Lee)`);
   });
 
   it("returns JSON when asked", async () => {
@@ -44,7 +49,7 @@ describe("POST /api/contact", () => {
   });
 
   it("shows an HTML error page without JS", async () => {
-    const res = await handleContact(post({ project: "kitchen" }), env, okResend());
+    const res = await handleContact(post({ project: project.value }), env, okResend());
     expect(res.status).toBe(422);
     expect(res.headers.get("content-type")).toContain("text/html");
     expect(await res.text()).toContain("Enter your name.");
@@ -85,7 +90,7 @@ describe("POST /api/contact", () => {
 describe("buildEmail", () => {
   it("escapes HTML and strips newlines from the subject", () => {
     const e = buildEmail(
-      { project: "kitchen", budget: "", timing: "", suburb: "A\nB", name: "<script>x</script>", email: "a@b.co", phone: "", message: "<b>hi</b>", consent: true, page: "/" },
+      { project: project.value, budget: "", timing: "", suburb: "A\nB", name: "<script>x</script>", email: "a@b.co", phone: "", message: "<b>hi</b>", consent: true, page: "/" },
       { CONTACT_TO: "t@example.com" },
     );
     expect(e.html).not.toContain("<script>");

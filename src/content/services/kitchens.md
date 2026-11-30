@@ -1,6 +1,6 @@
 ---
 title: Kitchens
-room: kitchen
+category: kitchen
 order: 1
 summary: Full kitchen renovations designed around how you actually cook, with stone benchtops, soft-close everything and a plan for Brisbane humidity.
 description: Kitchen renovations in Brisbane from design to the last splashback tile. Most kitchens $45k to $120k, built in 4 to 6 weeks.

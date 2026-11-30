@@ -1,15 +1,16 @@
 ---
 /** Command palette (D14): native <dialog>, opened by the search button, Ctrl/Cmd+K or "/". JS only; hidden without JS. */
+import { pages } from "../content/pages";
 ---
 
 <dialog class="ds-dialog" id="search-dialog" aria-labelledby="search-label">
   <form method="dialog" role="search" class="search-form">
-    <label id="search-label" for="search-input" class="ds-visually-hidden">Search rooms, suburbs and prices</label>
+    <label id="search-label" for="search-input" class="ds-visually-hidden">{pages.search.label}</label>
     <input
       class="ds-dialog__input"
       id="search-input"
       type="search"
-      placeholder="Try “ensuite”, “Bulimba” or “cost”"
+      placeholder={pages.search.placeholder}
       autocomplete="off"
       enterkeyhint="go"
       aria-describedby="search-status"

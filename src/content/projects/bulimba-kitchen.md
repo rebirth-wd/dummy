@@ -1,7 +1,7 @@
 ---
 title: A light-filled family kitchen in Bulimba
 suburb: Bulimba
-room: kitchen
+category: kitchen
 style: modern
 budget: $60k to $90k
 duration: 5 weeks

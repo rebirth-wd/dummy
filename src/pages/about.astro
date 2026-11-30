@@ -6,7 +6,6 @@ import CtaBand from "../components/CtaBand.astro";
 import { pages } from "../content/pages";
 import { breadcrumbs } from "../lib/schema";
 import { initials } from "../lib/format";
-import { site } from "../site.config";
 const p = pages.about;
 const team = (await getCollection("team")).sort((a, b) => a.data.order - b.data.order);
 const suburbs = await getCollection("suburbs");
@@ -22,7 +21,7 @@ const areas = [...new Set(suburbs.map((s) => s.data.area))];
     </header>
     <div class="split">
       <div class="ds-prose">{p.story.map((para) => <p>{para}</p>)}</div>
-      <div class="rounded"><Photo photo="about-workshop" sizes="(min-width: 56rem) 28rem, 92vw" widths={[480, 720, 960]} priority /></div>
+      <div class="rounded"><Photo photo={p.photo} sizes="(min-width: 56rem) 28rem, 92vw" widths={[480, 720, 960]} priority /></div>
     </div>
 
     <section class="ds-section" aria-labelledby="values">
@@ -66,10 +65,7 @@ const areas = [...new Set(suburbs.map((s) => s.data.area))];
     <section class="ds-section ds-section--tight" aria-labelledby="creds">
       <div class="ds-section__head"><h2 class="ds-section__title" id="creds">{p.credentials.heading}</h2></div>
       <dl class="facts">
-        <div><dt>Builder's licence</dt><dd>{site.licence}</dd></div>
-        <div><dt>ABN</dt><dd>{site.abn}</dd></div>
-        <div><dt>Workmanship warranty</dt><dd>6 years</dd></div>
-        <div><dt>Home warranty</dt><dd>QBCC Home Warranty Scheme</dd></div>
+        {p.credentials.items.map((c) => <div><dt>{c.label}</dt><dd>{c.value}</dd></div>)}
       </dl>
     </section>
   </div>

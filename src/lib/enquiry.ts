@@ -2,17 +2,12 @@
  * Fallback enquiry form fields (D6). Shared by the form page and the /api/contact Worker so both validate
  * the same way. The Pulse widget (Phase 5) replaces the form when a site key is set.
  */
-export const projectOptions = [
-  { value: "kitchen", label: "Kitchen" },
-  { value: "bathroom", label: "Bathroom" },
-  { value: "ensuite", label: "Ensuite" },
-  { value: "laundry", label: "Laundry" },
-  { value: "kitchen-bathroom", label: "Kitchen + bathroom" },
-  { value: "other", label: "Something else" },
-] as const;
+import { enquiryOptions } from "../content/options";
 
-export const budgetOptions = ["Under $30k", "$30k to $50k", "$50k to $80k", "$80k to $120k", "Over $120k", "Not sure yet"] as const;
-export const timingOptions = ["As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Just planning"] as const;
+/** The choices are content (src/content/options.ts). */
+export const projectOptions = enquiryOptions.projects;
+export const budgetOptions = enquiryOptions.budgets;
+export const timingOptions = enquiryOptions.timings;
 
 export interface Enquiry {
   project: string;
@@ -48,8 +43,8 @@ export function validateEnquiry(raw: Record<string, unknown>): { ok: true; data:
   };
   const errors: FieldErrors = {};
   if (!projectOptions.some((o) => o.value === data.project)) errors.project = "Choose the type of project.";
-  if (data.budget && !(budgetOptions as readonly string[]).includes(data.budget)) errors.budget = "Choose a budget from the list.";
-  if (data.timing && !(timingOptions as readonly string[]).includes(data.timing)) errors.timing = "Choose a timeframe from the list.";
+  if (data.budget && !budgetOptions.includes(data.budget)) errors.budget = "Choose a budget from the list.";
+  if (data.timing && !timingOptions.includes(data.timing)) errors.timing = "Choose a timeframe from the list.";
   if (!data.name) errors.name = "Enter your name.";
   if (!EMAIL.test(data.email)) errors.email = "Enter an email address like name@example.com.";
   if (data.phone && !/^[+\d][\d\s()-]{7,}$/.test(data.phone)) errors.phone = "Enter a phone number, or leave it blank.";

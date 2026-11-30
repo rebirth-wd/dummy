@@ -1,7 +1,7 @@
 ---
 title: A coastal main bathroom in Wilston
 suburb: Wilston
-room: bathroom
+category: bathroom
 style: coastal
 budget: $35k to $50k
 duration: 3 weeks

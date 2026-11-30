@@ -5,15 +5,16 @@
 import { defineCollection, reference } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { areas, categories, faqTopics, styles } from "./content/options";
 
-export const rooms = ["kitchen", "bathroom", "ensuite", "laundry"] as const;
-export const styles = ["modern", "hamptons", "japandi", "mid-century", "coastal", "queenslander"] as const;
+/** The lists themselves are content (src/content/options.ts). An empty styles list switches the style field off. */
+const style = styles.length ? z.enum(styles as [string, ...string[]]) : z.never();
 
 const services = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/services" }),
   schema: z.object({
       title: z.string(),
-      room: z.enum(rooms),
+      category: z.enum(categories),
       order: z.number(),
       summary: z.string().max(160),
       description: z.string().max(160),
@@ -31,8 +32,8 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       suburb: z.string(),
-      room: z.enum(rooms),
-      style: z.enum(styles),
+      category: z.enum(categories),
+      style: style.optional(),
       budget: z.string(),
       duration: z.string(),
       completed: z.coerce.date(),
@@ -87,7 +88,7 @@ const faqs = defineCollection({
   schema: z.object({
     question: z.string(),
     answer: z.string(),
-    topic: z.enum(["Cost", "Process", "Design", "Trust"]),
+    topic: z.enum(faqTopics),
     order: z.number(),
     home: z.boolean().default(false),
   }),
@@ -95,7 +96,7 @@ const faqs = defineCollection({
 
 const suburbs = defineCollection({
   loader: file("./src/content/suburbs.yaml"),
-  schema: z.object({ name: z.string(), area: z.enum(["Inner north", "Inner south", "Inner west", "Bayside", "East"]) }),
+  schema: z.object({ name: z.string(), area: z.enum(areas) }),
 });
 
 const team = defineCollection({

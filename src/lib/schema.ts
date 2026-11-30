@@ -1,6 +1,8 @@
 /** schema.org JSON-LD builders. Everything comes from site.config.ts and content, never hard-coded. */
 import { getCollection } from "astro:content";
 import { site } from "../site.config";
+import { pages } from "../content/pages";
+import { fill } from "./format";
 
 type Thing = Record<string, unknown>;
 export const businessId = `${site.url}/#business`;
@@ -9,11 +11,11 @@ export async function localBusiness(image: string): Promise<Thing> {
   const suburbs = await getCollection("suburbs");
   const services = await getCollection("services");
   return {
-    "@type": "HomeAndConstructionBusiness",
+    "@type": site.schemaType,
     "@id": businessId,
     name: site.businessName,
     legalName: site.legalName,
-    description: `${site.tagline}. Design and build renovations for kitchens, bathrooms, ensuites and laundries.`,
+    description: `${site.tagline}. ${site.description}`,
     url: `${site.url}/`,
     telephone: site.phone.tel,
     email: site.email,
@@ -29,15 +31,15 @@ export async function localBusiness(image: string): Promise<Thing> {
     },
     geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude },
     openingHoursSpecification: site.hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
-    areaServed: suburbs.map((s) => ({ "@type": "Place", name: `${s.data.name}, Brisbane QLD` })),
+    areaServed: suburbs.map((s) => ({ "@type": "Place", name: `${s.data.name}, ${site.region.areaSuffix}` })),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "Renovation services",
+      name: pages.services.catalogName,
       itemListElement: services
         .sort((a, b) => a.data.order - b.data.order)
         .map((s) => ({
           "@type": "Offer",
-          itemOffered: { "@type": "Service", name: `${s.data.title} renovation`, url: `${site.url}/services/${s.id}/` },
+          itemOffered: { "@type": "Service", name: fill(pages.services.schemaName, { title: s.data.title }), url: `${site.url}/services/${s.id}/` },
           priceSpecification: { "@type": "PriceSpecification", minPrice: s.data.priceFrom, maxPrice: s.data.priceTo, priceCurrency: "AUD" },
         })),
     },

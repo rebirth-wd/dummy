@@ -1,7 +1,7 @@
 ---
 title: A 1920s Queenslander kitchen and bathroom in Paddington
 suburb: Paddington
-room: kitchen
+category: kitchen
 style: queenslander
 budget: $90k to $130k
 duration: 8 weeks

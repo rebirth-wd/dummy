@@ -1,30 +1,35 @@
+import { faqs, primaryNav, projectPath, projects, rx } from "./content";
 import { expect, test } from "./fixtures";
+
+const project = projects[0]!;
+const faq = faqs[0]!;
 
 test("main nav marks the current section", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop nav links are hidden on phones; the dock covers them");
-  await page.goto("/projects/bulimba-kitchen/");
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
+  await page.goto(projectPath(project));
+  const projectsLink = primaryNav.find((i) => i.href === "/projects/")!;
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: projectsLink.label })).toHaveAttribute("aria-current", "page");
 });
 
-test("search palette opens with Ctrl+K, finds a suburb's project and navigates", async ({ page }) => {
+test("search palette opens with Ctrl+K, finds a project and navigates", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Control+k");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await expect(page.locator("#search-input")).toBeFocused();
-  await page.keyboard.type("bulimba kitchen");
-  await expect(dialog.getByRole("link").first()).toContainText("Bulimba");
+  await page.keyboard.type(project.title);
+  await expect(dialog.getByRole("link").first()).toContainText(project.title);
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/projects\/bulimba-kitchen\/$/);
+  await expect(page).toHaveURL(new RegExp(`${rx(projectPath(project))}$`));
 });
 
 test("search finds an FAQ and opens the answer", async ({ page }) => {
   await page.goto("/");
   await page.locator("[data-search-open]").first().click();
-  await page.keyboard.type("deposit");
-  await page.getByRole("dialog").getByRole("link", { name: /deposit/i }).click();
-  await expect(page).toHaveURL(/\/faq\/#deposit$/);
-  await expect(page.locator("details#deposit")).toHaveAttribute("open", "");
+  await page.keyboard.type(faq.question);
+  await page.getByRole("dialog").getByRole("link", { name: faq.question }).click();
+  await expect(page).toHaveURL(new RegExp(`/faq/#${rx(faq.id)}$`));
+  await expect(page.locator(`details[id="${faq.id}"]`)).toHaveAttribute("open", "");
 });
 
 test("Escape closes the palette", async ({ page }) => {
@@ -42,8 +47,9 @@ test("mobile dock opens the menu sheet", async ({ page, isMobile }) => {
   await dock.getByRole("button", { name: "Menu" }).click();
   const sheet = page.getByRole("dialog", { name: "Menu" });
   await expect(sheet).toBeVisible();
-  await sheet.getByRole("link", { name: "FAQ" }).click();
-  await expect(page).toHaveURL(/\/faq\/$/);
+  const last = primaryNav.at(-1)!;
+  await sheet.getByRole("link", { name: last.label, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`${rx(last.href)}$`));
 });
 
 test.describe("without JavaScript", () => {

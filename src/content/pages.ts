@@ -1,4 +1,9 @@
-/** Page copy that is not a repeating item (services, projects, FAQs, reviews live in their own files). */
+/**
+ * Page copy that is not a repeating item (services, projects, FAQs, reviews live in their own files).
+ * Words in {braces} are filled in by the page: keep the braces, change the words around them.
+ */
+import { site } from "../site.config";
+
 export const pages = {
   home: {
     title: "Kitchen and bathroom renovations in Brisbane",
@@ -34,6 +39,13 @@ export const pages = {
     heading: "Kitchens, bathrooms, ensuites and laundries",
     lead: "Design, trades and project management under one roof. Every price below is a typical range for our recent Brisbane jobs, including GST.",
     included: "What's included",
+    /** One service's page. {title} is the service title, e.g. "Kitchens". */
+    detailTitle: "{title} renovations in Brisbane",
+    detailHeading: "{title} renovations",
+    related: "Recent {title}",
+    /** Names used in search-engine data (schema.org). */
+    schemaName: "{title} renovation",
+    catalogName: "Renovation services",
   },
   projects: {
     title: "Projects",
@@ -41,6 +53,9 @@ export const pages = {
     eyebrow: "Projects",
     heading: "Recent renovations",
     lead: "A selection of kitchens, bathrooms, ensuites and laundries from the past two years. Filter by room or style.",
+    /** Labels for the two project filters and the matching facts on a project page. */
+    categoryLabel: "Room",
+    styleLabel: "Style",
   },
   about: {
     title: "About us",
@@ -63,7 +78,17 @@ export const pages = {
     },
     team: { heading: "The team" },
     areas: { heading: "Where we work", lead: "Brisbane's inner suburbs. Further out? Ask anyway." },
-    credentials: { heading: "Licences and insurance" },
+    credentials: {
+      heading: "Licences and insurance",
+      items: [
+        { label: "Builder's licence", value: site.licence },
+        { label: "ABN", value: site.abn },
+        { label: "Workmanship warranty", value: "6 years" },
+        { label: "Home warranty", value: "QBCC Home Warranty Scheme" },
+      ],
+    },
+    /** Photo beside the story: an id from photos.yaml. */
+    photo: "about-workshop",
   },
   faq: {
     title: "Questions and answers",
@@ -84,6 +109,12 @@ export const pages = {
     },
     consent:
       "By sending this form you agree that Calder + Vale may use these details, and a record of the pages you viewed on this site before sending, to reply to your enquiry and prepare a quote, as set out in our privacy policy. We do not sell or share your details for marketing.",
+    form: {
+      project: "What's the project?",
+      messageHint: "Optional. Size of the room, what you want to change, links to ideas.",
+      /** {project} is the chosen project in lower case, {range} its price range. */
+      estimate: "Ballpark for a {project}: {range}, based on our recent Brisbane jobs.",
+    },
     submit: "Send my enquiry",
     success: { heading: "Thanks, we have your enquiry", text: "We reply within one business day, usually sooner. If it is urgent, give us a call." },
     error: "Sorry, your enquiry did not send. Please try again, or call us.",
@@ -100,6 +131,16 @@ export const pages = {
     title: "Page not found",
     heading: "That page has moved or never existed",
     lead: "Try one of these instead, or search the site.",
+  },
+  search: {
+    label: "Search rooms, suburbs and prices",
+    button: "Rooms, suburbs, prices",
+    placeholder: "Try “ensuite”, “Bulimba” or “cost”",
+  },
+  footer: {
+    blurb: "Design and build, one crew, fixed prices.",
+    /** Small print under the legal line. Empty string to leave it out. */
+    note: "Demo site for a fictional business, built by Rebirth Web Design.",
   },
   cta: {
     heading: "Ready when you are",

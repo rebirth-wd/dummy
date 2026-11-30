@@ -8,8 +8,8 @@ import { breadcrumbs } from "../../lib/schema";
 import { titleCase } from "../../lib/format";
 const p = pages.projects;
 const projects = (await getCollection("projects")).sort((a, b) => +b.data.completed - +a.data.completed);
-const roomsUsed = [...new Set(projects.map((pr) => pr.data.room))];
-const stylesUsed = [...new Set(projects.map((pr) => pr.data.style))];
+const categoriesUsed = [...new Set(projects.map((pr) => pr.data.category))];
+const stylesUsed = [...new Set(projects.flatMap((pr) => (pr.data.style ? [pr.data.style] : [])))];
 ---
 
 <Base title={p.title} description={p.description} schema={[breadcrumbs([[p.title, "/projects/"]])]}>
@@ -23,20 +23,24 @@ const stylesUsed = [...new Set(projects.map((pr) => pr.data.style))];
     <!-- Filters enhance with JS; without JS every project shows. -->
     <div class="filters" data-filters data-js-only>
       <fieldset>
-        <legend>Room</legend>
-        <button class="ds-chip" type="button" data-filter="room" data-value="" aria-pressed="true">All</button>
-        {roomsUsed.map((r) => <button class="ds-chip" type="button" data-filter="room" data-value={r} aria-pressed="false">{titleCase(r)}</button>)}
+        <legend>{p.categoryLabel}</legend>
+        <button class="ds-chip" type="button" data-filter="category" data-value="" aria-pressed="true">All</button>
+        {categoriesUsed.map((r) => <button class="ds-chip" type="button" data-filter="category" data-value={r} aria-pressed="false">{titleCase(r)}</button>)}
       </fieldset>
-      <fieldset>
-        <legend>Style</legend>
-        <button class="ds-chip" type="button" data-filter="style" data-value="" aria-pressed="true">All</button>
-        {stylesUsed.map((s) => <button class="ds-chip" type="button" data-filter="style" data-value={s} aria-pressed="false">{titleCase(s)}</button>)}
-      </fieldset>
+      {
+        stylesUsed.length > 0 && (
+          <fieldset>
+            <legend>{p.styleLabel}</legend>
+            <button class="ds-chip" type="button" data-filter="style" data-value="" aria-pressed="true">All</button>
+            {stylesUsed.map((s) => <button class="ds-chip" type="button" data-filter="style" data-value={s} aria-pressed="false">{titleCase(s)}</button>)}
+          </fieldset>
+        )
+      }
       <p class="ds-hint" id="filter-status" aria-live="polite">Showing all {projects.length} projects</p>
     </div>
 
     <ul class="ds-grid plain-list" id="project-list">
-      {projects.map((pr) => <li data-room={pr.data.room} data-style={pr.data.style}><ProjectCard project={pr} headingLevel={2} /></li>)}
+      {projects.map((pr) => <li data-category={pr.data.category} data-style={pr.data.style}><ProjectCard project={pr} headingLevel={2} /></li>)}
     </ul>
     <p class="ds-alert" id="filter-empty" hidden>No projects match those filters yet. <button class="ds-button ds-button--soft" type="button" data-filter-reset>Show all</button></p>
   </div>
@@ -50,21 +54,21 @@ const stylesUsed = [...new Set(projects.map((pr) => pr.data.style))];
   const empty = document.getElementById("filter-empty")!;
   if (root) {
     const params = new URL(location.href).searchParams;
-    const state: Record<string, string> = { room: params.get("room") ?? "", style: params.get("style") ?? "" };
+    const state: Record<string, string> = { category: params.get("category") ?? "", style: params.get("style") ?? "" };
     const apply = () => {
       for (const b of root.querySelectorAll<HTMLButtonElement>("[data-filter]")) {
         b.setAttribute("aria-pressed", String(state[b.dataset.filter!] === b.dataset.value));
       }
       let shown = 0;
       for (const li of items) {
-        const ok = (!state.room || li.dataset.room === state.room) && (!state.style || li.dataset.style === state.style);
+        const ok = (!state.category || li.dataset.category === state.category) && (!state.style || li.dataset.style === state.style);
         li.hidden = !ok;
         if (ok) shown++;
       }
       empty.hidden = shown > 0;
       status.textContent = shown === items.length ? `Showing all ${shown} projects` : `Showing ${shown} of ${items.length} projects`;
       const url = new URL(location.href);
-      for (const k of ["room", "style"]) {
+      for (const k of ["category", "style"]) {
         if (state[k]) url.searchParams.set(k, state[k]);
         else url.searchParams.delete(k);
       }
@@ -77,7 +81,7 @@ const stylesUsed = [...new Set(projects.map((pr) => pr.data.style))];
       apply();
     });
     document.querySelector("[data-filter-reset]")?.addEventListener("click", () => {
-      state.room = "";
+      state.category = "";
       state.style = "";
       apply();
     });

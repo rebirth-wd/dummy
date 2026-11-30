@@ -1,7 +1,7 @@
 ---
 title: A calm Japandi ensuite in New Farm
 suburb: New Farm
-room: ensuite
+category: ensuite
 style: japandi
 budget: $25k to $40k
 duration: 3 weeks

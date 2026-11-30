@@ -13,9 +13,9 @@ export const GET: APIRoute = async () => {
     { title: "Get a price range", url: "/get-a-price/", kind: "Page", text: "quote estimate cost price contact enquiry" },
   ];
   for (const s of await getCollection("services"))
-    items.push({ title: `${s.data.title}: ${priceRange(s.data.priceFrom, s.data.priceTo)}`, url: `/services/${s.id}/`, kind: "Service", text: `${s.data.summary} price cost ${s.data.room}` });
+    items.push({ title: `${s.data.title}: ${priceRange(s.data.priceFrom, s.data.priceTo)}`, url: `/services/${s.id}/`, kind: "Service", text: `${s.data.summary} price cost ${s.data.category}` });
   for (const p of await getCollection("projects"))
-    items.push({ title: p.data.title, url: `/projects/${p.id}/`, kind: "Project", text: `${p.data.suburb} ${p.data.room} ${p.data.style} ${p.data.summary}` });
+    items.push({ title: p.data.title, url: `/projects/${p.id}/`, kind: "Project", text: `${p.data.suburb} ${p.data.category} ${p.data.style ?? ""} ${p.data.summary}` });
   for (const f of await getCollection("faqs")) items.push({ title: f.data.question, url: `/faq/#${f.id}`, kind: "Question", text: `${f.data.topic} ${f.data.answer}` });
   for (const s of await getCollection("suburbs"))
     items.push({ title: `${s.data.name}: we work here`, url: "/about/#where-we-work", kind: "Suburb", text: `${s.data.area} suburb area` });

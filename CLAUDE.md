@@ -45,11 +45,18 @@ Playwright is pinned to `1.63.0` (with an `overrides` entry for `playwright-core
 ## Clone-and-swap template
 
 A new client site is a clone of this repo plus edits to these files only:
-1. `src/content/` : all copy (`pages.ts`), services, projects, FAQs, suburbs, testimonials, team, legal, `photos.yaml` (image library) and `redirects.yaml` (old URL map, written to `dist/_redirects`).
+1. `src/content/` : `options.ts` (the trade's lists: categories, optional styles, service-area groups, FAQ topics, enquiry-form choices), all copy (`pages.ts`, where `{braces}` are filled in by the page), services, projects, FAQs, suburbs, testimonials, team, legal, `photos.yaml` (image library) and `redirects.yaml` (old URL map, written to `dist/_redirects`).
 2. `src/styles/tokens.css`: brand overrides of design-system tokens and the `@font-face` rules (fonts in `src/styles/fonts/`, OFL licences beside them).
-3. `src/site.config.ts`: business name, ABN, phone, email, address, socials, and the **Pulse site key** (public, not a secret).
+3. `src/site.config.ts`: business name, ABN, phone, email, address, region (city, time zone), schema.org business type, socials, the **Pulse site key** (public, not a secret) and `pulseConsentBanner`.
 4. `wrangler.jsonc`: Worker name and routes.
 If a client change needs edits outside these files, the template is missing a setting: add the setting here, do not fork the code.
+
+- Start a client with `npm run new-client -- --name "Business" --slug business-name [--url https://...]` (`scripts/new-client.mjs`): it sets the package, Worker and business names and switches Pulse off until the client has a site key. README.md has the full checklist.
+- No trade, city or business name in `src/pages`, `src/components`, `src/lib`, `worker/` or `tests/`. Wording that depends on the trade goes in `src/content/pages.ts`; lists go in `options.ts`.
+- Tests read what to expect from the content (`tests/content.ts`), never from literals, so a clone's checks stay green when content is swapped. A new test follows the same rule. Tests for something a client may not have (Pulse site key, banner, Unsplash photos, styles) skip with a reason.
+- `pulseConsentBanner` is true only where the banner is switched on in Pulse: while true every visitor asks the Pulse API about it (and Lighthouse on localhost logs that call as a console error, which is the demo's 96 in best practices). The demo keeps it true so the banner can be shown from the operator console.
+- The demo's Worker is still named `rebirth-dummy` in `wrangler.jsonc`: renaming it changes the live address, so that is Alex's call.
+- Client sites are separate copies for now. Sharing the template code between them (one repo, or a package) is deferred until client 2 or 3 (D55). The content-only rules above are D54.
 
 ## V1 pages
 
@@ -69,7 +76,7 @@ Brief allows 5 to 7 pages. Built in Phase 4: Home, Services (kitchens and bathro
 
 ## Testing
 
-- `npm run test:unit`: vitest for `worker/` (the contact endpoint, Resend mocked) and `src/integrations/` (redirects).
+- `npm run test:unit`: vitest for `worker/` (the contact endpoint, Resend mocked), `src/integrations/` (redirects) and `scripts/` (the new-client script, run in memory against this repo's files).
 
 - Playwright against `astro preview` or `wrangler dev` on localhost: pages render, nav and enquiry flow work with and without JS, axe has no violations, reduced-motion is honoured.
 - Mock the Pulse API and Resend in tests. Turnstile test keys only.
