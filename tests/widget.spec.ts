@@ -1,13 +1,18 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { pages, servicePath, services, site } from "./content";
 import { expect, PULSE_API, test } from "./fixtures";
 
 // The Pulse API is mocked here: no real enquiry is stored and no email is sent.
+// The form settings below stand in for what the Pulse dashboard holds; they are test data, not this site's content.
+test.skip(!site.pulseSiteKey, "Pulse is off for this site (no site key), so only the site's own form exists");
+
+const visited = servicePath(services[0]!);
 
 const config = {
-  siteName: "Calder + Vale",
+  siteName: site.businessName,
   privacyUrl: "http://localhost:4321/privacy/",
-  consentText: "By sending this form you agree that Calder + Vale may use these details.",
+  consentText: pages.getAPrice.consent,
   turnstileSiteKey: null,
   form: {
     projects: [
@@ -22,10 +27,10 @@ const config = {
 
 async function mockPulse(page: Page) {
   const sent: Record<string, unknown>[] = [];
-  await page.route(`${PULSE_API}/v1/widget/config?key=pk_calder_vale_demo`, (r) => r.fulfill({ json: config, headers: { "access-control-allow-origin": "*" } }));
+  await page.route(`${PULSE_API}/v1/widget/config?key=${site.pulseSiteKey}`, (r) => r.fulfill({ json: config, headers: { "access-control-allow-origin": "*" } }));
   // A reachable Pulse also answers <pulse-consent>. The banner is off for this site, as it is until the operator switches it on.
-  await page.route(`${PULSE_API}/v1/consent/config?key=pk_calder_vale_demo`, (r) =>
-    r.fulfill({ json: { enabled: false, siteName: "Calder + Vale", privacyUrl: "http://localhost:4321/privacy/", version: 1 }, headers: { "access-control-allow-origin": "*" } }),
+  await page.route(`${PULSE_API}/v1/consent/config?key=${site.pulseSiteKey}`, (r) =>
+    r.fulfill({ json: { enabled: false, siteName: site.businessName, privacyUrl: "http://localhost:4321/privacy/", version: 1 }, headers: { "access-control-allow-origin": "*" } }),
   );
   await page.route(`${PULSE_API}/v1/enquiries`, async (r) => {
     sent.push(JSON.parse(r.request().postData() ?? "{}"));
@@ -40,7 +45,7 @@ const ui = (page: Page) => widget(page).locator(".card");
 
 test("the Pulse widget upgrades Get a price and sends the enquiry with the local journey", async ({ page }) => {
   const sent = await mockPulse(page);
-  await page.goto("/services/bathrooms/");
+  await page.goto(visited);
   await page.goto("/get-a-price/");
   await expect(widget(page)).toHaveAttribute("data-state", "widget");
   await expect(page.locator("[data-enquiry-form]")).toBeHidden();
@@ -56,8 +61,8 @@ test("the Pulse widget upgrades Get a price and sends the enquiry with the local
   await ui(page).getByRole("button", { name: "Send my enquiry" }).click();
   await expect(widget(page).getByRole("heading", { name: "Thanks, we have your enquiry" })).toBeVisible();
   expect(sent).toHaveLength(1);
-  expect(sent[0]).toMatchObject({ siteKey: "pk_calder_vale_demo", project: "bathroom", budget: "$30k to $50k", timing: "Just planning", suburb: "New Farm", consent: true });
-  expect((sent[0]!.journey as { pages: { path: string }[] }).pages.map((p) => p.path)).toEqual(["/services/bathrooms/", "/get-a-price/"]);
+  expect(sent[0]).toMatchObject({ siteKey: site.pulseSiteKey, project: "bathroom", budget: "$30k to $50k", timing: "Just planning", suburb: "New Farm", consent: true });
+  expect((sent[0]!.journey as { pages: { path: string }[] }).pages.map((p) => p.path)).toEqual([visited, "/get-a-price/"]);
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(axe.violations.map((v) => v.id)).toEqual([]);
 });

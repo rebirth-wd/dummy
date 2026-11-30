@@ -1,6 +1,6 @@
 ---
 title: Bathrooms
-room: bathroom
+category: bathroom
 order: 2
 summary: Main bathrooms rebuilt to the frame with proper waterproofing, floor-to-ceiling tiles and fittings that are easy to clean.
 description: Bathroom renovations in Brisbane with certified waterproofing and a 6-year workmanship warranty. Most bathrooms $32k to $65k.

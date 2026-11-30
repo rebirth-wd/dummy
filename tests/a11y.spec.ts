@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { pages } from "./content";
 import { expect, PAGES, test } from "./fixtures";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -18,11 +19,11 @@ test("axe: open FAQ answers, search palette and form errors", async ({ page }) =
 
   await page.keyboard.press("Control+k");
   await expect(page.locator("#search-dialog")).toBeVisible();
-  await page.keyboard.type("bath");
+  await page.keyboard.type(pages.services.title.slice(0, 4));
   expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
 
   await page.goto("/get-a-price/");
-  await page.getByRole("button", { name: "Send my enquiry" }).click();
+  await page.getByRole("button", { name: pages.getAPrice.submit }).click();
   await expect(page.locator("[data-form-error]")).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
 });

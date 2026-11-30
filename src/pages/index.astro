@@ -10,6 +10,8 @@ import FaqList from "../components/FaqList.astro";
 import CtaBand from "../components/CtaBand.astro";
 import Icon from "../components/Icon.astro";
 import { pages } from "../content/pages";
+import { enquiryOptions } from "../content/options";
+import { titleCase } from "../lib/format";
 
 const p = pages.home;
 const services = (await getCollection("services")).sort((a, b) => a.data.order - b.data.order);
@@ -18,7 +20,12 @@ const [heroMain, heroA, heroB] = featured;
 const heroQuote = heroMain.data.testimonial ? await getEntry(heroMain.data.testimonial) : undefined;
 const reviews = (await getCollection("testimonials")).slice(0, 3);
 const faqs = (await getCollection("faqs", (f) => f.data.home)).sort((a, b) => a.data.order - b.data.order);
-const quick = [...services.map((s) => ({ label: s.data.title.replace(/s$/, ""), value: s.data.room })), { label: "Both", value: "kitchen-bathroom" }];
+// Quick-start chips: one per service (named as in the enquiry form), then any enquiry option with a quickLabel.
+const option = (value: string) => enquiryOptions.projects.find((o) => o.value === value);
+const quick = [
+  ...services.map((s) => ({ label: option(s.data.category)?.label ?? titleCase(s.data.category), value: s.data.category as string })),
+  ...enquiryOptions.projects.filter((o) => o.quickLabel).map((o) => ({ label: o.quickLabel!, value: o.value })),
+];
 ---
 
 <Base title={p.title} description={p.description}>
@@ -49,13 +56,13 @@ const quick = [...services.map((s) => ({ label: s.data.title.replace(/s$/, ""), 
             </blockquote>
           )
         }
-        <span>{heroMain.data.suburb} {heroMain.data.room} <Icon name="arrow" size={16} /></span>
+        <span>{heroMain.data.suburb} {heroMain.data.category} <Icon name="arrow" size={16} /></span>
       </a>
       {
         [heroA, heroB].map((pr) => (
           <a class="ds-tile" href={`/projects/${pr.id}/`}>
             <span class="tile-photo"><Photo photo={pr.data.cover} ratio={1} sizes="(min-width: 56rem) 20vw, 46vw" widths={[320, 480, 640]} /></span>
-            <span>{pr.data.suburb} {pr.data.room} <Icon name="arrow" size={16} /></span>
+            <span>{pr.data.suburb} {pr.data.category} <Icon name="arrow" size={16} /></span>
           </a>
         ))
       }

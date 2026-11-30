@@ -11,6 +11,12 @@ export const site = {
   logo: { before: "calder", accent: "+", after: "vale" },
   legalName: "Calder & Vale Renovations Pty Ltd (fictional)",
   tagline: "Kitchens and bathrooms, Brisbane",
+  /** One sentence on what the business does, for search engines (schema.org) and the footer. */
+  description: "Design and build renovations for kitchens, bathrooms, ensuites and laundries.",
+  /** schema.org business type, e.g. Plumber, Electrician, Dentist, LocalBusiness. See schema.org/LocalBusiness. */
+  schemaType: "HomeAndConstructionBusiness",
+  /** Where the business works. `areaSuffix` follows each suburb name in search-engine data; `timeZone` dates projects. */
+  region: { city: "Brisbane", areaSuffix: "Brisbane QLD", timeZone: "Australia/Brisbane" },
   abn: "00 000 000 000 (sample)",
   licence: "QBCC 0000000 (sample)",
   phone: { display: "07 5550 1234", tel: "+61755501234" },
@@ -34,6 +40,14 @@ export const site = {
   ogImage: "og-default",
   /** Public Pulse site key (not a secret). Empty = widget off, the fallback form handles enquiries. */
   pulseSiteKey: "pk_calder_vale_demo",
+  /**
+   * Loads the Pulse privacy-choices banner. Set true only for a client whose banner is switched on in Pulse:
+   * while true, every visitor asks Pulse whether to show it. False = no banner and no request.
+   * The demo keeps it true so the banner can be shown by switching it on in the operator console.
+   */
+  pulseConsentBanner: true,
+  /** Name Unsplash sees in photo-credit links (their API terms ask for it). Only used with Unsplash photos. */
+  unsplashAppName: "rebirth_dummy",
   /** Pulse API origin the widget talks to. */
   pulseApiBase: "https://rebirth-pulse-api.alexharris0079.workers.dev",
   /** Where the no-JS fallback form posts (D6). */

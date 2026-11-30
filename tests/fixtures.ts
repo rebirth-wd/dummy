@@ -1,10 +1,11 @@
 import { test as base, expect } from "@playwright/test";
+import { projectPath, projects, servicePath, services, site } from "./content";
 
 // 1x1 PNG. Unsplash images are stubbed so tests are deterministic and make no external requests.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
 
 /** Pulse API origin (src/site.config.ts). Never reached from tests: unreachable by default, so pages use the fallback form. */
-export const PULSE_API = "https://rebirth-pulse-api.alexharris0079.workers.dev";
+export const PULSE_API = site.pulseApiBase;
 
 export const test = base.extend({
   page: async ({ page }, use) => {
@@ -18,10 +19,9 @@ export { expect };
 export const PAGES = [
   "/",
   "/services/",
-  "/services/kitchens/",
-  "/services/bathrooms/",
+  ...services.slice(0, 2).map(servicePath),
   "/projects/",
-  "/projects/bulimba-kitchen/",
+  ...projects.slice(0, 1).map(projectPath),
   "/about/",
   "/faq/",
   "/get-a-price/",

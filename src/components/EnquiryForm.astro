@@ -9,20 +9,26 @@ import { getCollection } from "astro:content";
 import { site } from "../site.config";
 import { pages } from "../content/pages";
 import { budgetOptions, projectOptions, timingOptions } from "../lib/enquiry";
+import { fill } from "../lib/format";
 import { priceRange } from "../lib/format";
 const c = pages.getAPrice;
 const services = await getCollection("services");
-const ranges: Record<string, string> = Object.fromEntries(services.map((s) => [s.data.room, priceRange(s.data.priceFrom, s.data.priceTo)]));
-const both = services.filter((s) => s.data.room === "kitchen" || s.data.room === "bathroom");
-if (both.length === 2) ranges["kitchen-bathroom"] = priceRange(both.reduce((n, s) => n + s.data.priceFrom, 0), both.reduce((n, s) => n + s.data.priceTo, 0));
+// Ballpark shown under the project choice: the matching service's range, or the sum of several (options.ts `sumOf`).
+const ranges: Record<string, string> = {};
+for (const o of projectOptions) {
+  const parts = (o.sumOf ?? [o.value]).map((cat) => services.find((s) => s.data.category === cat));
+  if (parts.every((s) => s !== undefined)) ranges[o.value] = priceRange(parts.reduce((n, s) => n + s.data.priceFrom, 0), parts.reduce((n, s) => n + s.data.priceTo, 0));
+}
+// One finished sentence per project, so the browser script needs no copy of its own.
+const estimates = Object.fromEntries(Object.entries(ranges).map(([value, range]) => [value, fill(c.form.estimate, { project: projectOptions.find((o) => o.value === value)!.label.toLowerCase(), range })]));
 ---
 
 <pulse-enquiry id="enquiry" site-key={site.pulseSiteKey || undefined} api-base={site.pulseSiteKey ? site.pulseApiBase : undefined}>
-  <form class="ds-card form-card" method="post" action={site.contactEndpoint} data-enquiry-form data-ranges={JSON.stringify(ranges)}>
+  <form class="ds-card form-card" method="post" action={site.contactEndpoint} data-enquiry-form data-estimates={JSON.stringify(estimates)} data-error-text={c.error}>
     <div class="ds-alert ds-alert--danger" role="alert" tabindex="-1" data-form-error hidden></div>
 
     <fieldset class="ds-fieldset" aria-describedby="project-error">
-      <legend>What's the project? <span aria-hidden="true">*</span></legend>
+      <legend>{c.form.project} <span aria-hidden="true">*</span></legend>
       <div class="ds-choices">
         {
           projectOptions.map((o, i) => (
@@ -82,7 +88,7 @@ if (both.length === 2) ranges["kitchen-bathroom"] = priceRange(both.reduce((n, s
     <div class="ds-field">
       <label class="ds-label" for="message">Anything else we should know?</label>
       <textarea class="ds-input" id="message" name="message" rows="4" aria-describedby="message-hint"></textarea>
-      <p class="ds-hint" id="message-hint">Optional. Size of the room, what you want to change, links to ideas.</p>
+      <p class="ds-hint" id="message-hint">{c.form.messageHint}</p>
     </div>
 
     <div class="honeypot" aria-hidden="true">
@@ -114,18 +120,16 @@ if (both.length === 2) ranges["kitchen-bathroom"] = priceRange(both.reduce((n, s
   const form = document.querySelector<HTMLFormElement>("[data-enquiry-form]");
   if (form) {
     form.noValidate = true; // JS validates inline; without JS the browser's native validation runs.
-    const ranges = JSON.parse(form.dataset.ranges ?? "{}") as Record<string, string>;
+    const estimates = JSON.parse(form.dataset.estimates ?? "{}") as Record<string, string>;
     const estimate = form.querySelector<HTMLElement>("[data-estimate]")!;
     const summary = form.querySelector<HTMLElement>("[data-form-error]")!;
     const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
-    const labels: Record<string, string> = Object.fromEntries(
-      [...form.querySelectorAll<HTMLInputElement>('input[name="project"]')].map((r) => [r.value, r.nextElementSibling?.textContent ?? r.value]),
-    );
+    const submitLabel = submit.textContent;
 
     const showEstimate = () => {
       const v = (form.querySelector<HTMLInputElement>('input[name="project"]:checked') ?? { value: "" }).value;
-      estimate.hidden = !ranges[v];
-      if (ranges[v]) estimate.textContent = `Ballpark for a ${labels[v].toLowerCase()}: ${ranges[v]}, based on our recent Brisbane jobs.`;
+      estimate.hidden = !estimates[v];
+      if (estimates[v]) estimate.textContent = estimates[v];
     };
 
     const preset = new URL(location.href).searchParams.get("project");
@@ -178,7 +182,7 @@ if (both.length === 2) ranges["kitchen-bathroom"] = priceRange(both.reduce((n, s
         summary.focus();
       }
       submit.disabled = false;
-      submit.textContent = "Send my enquiry";
+      submit.textContent = submitLabel;
     });
   }
 </script>

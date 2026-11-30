@@ -1,7 +1,7 @@
 ---
 title: A hardworking laundry and powder room in Ascot
 suburb: Ascot
-room: laundry
+category: laundry
 style: hamptons
 budget: $20k to $30k
 duration: 2 weeks

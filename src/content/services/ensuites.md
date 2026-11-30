@@ -1,6 +1,6 @@
 ---
 title: Ensuites
-room: ensuite
+category: ensuite
 order: 3
 summary: Small rooms that feel bigger. Smart storage, frameless glass and lighting that works at 6am and 11pm.
 description: Ensuite renovations in Brisbane, from small Queenslander conversions to new builds off the main bedroom. Most ensuites $25k to $45k.

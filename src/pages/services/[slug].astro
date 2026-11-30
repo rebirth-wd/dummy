@@ -8,7 +8,7 @@ import Icon from "../../components/Icon.astro";
 import { pages } from "../../content/pages";
 import { breadcrumbs } from "../../lib/schema";
 import { site } from "../../site.config";
-import { priceRange } from "../../lib/format";
+import { fill, priceRange } from "../../lib/format";
 
 export async function getStaticPaths() {
   const services = await getCollection("services");
@@ -20,27 +20,29 @@ interface Props {
 const { service } = Astro.props;
 const d = service.data;
 const { Content } = await render(service);
-const projects = (await getCollection("projects", (pr) => pr.data.room === d.room)).sort((a, b) => +b.data.completed - +a.data.completed).slice(0, 3);
+const projects = (await getCollection("projects", (pr) => pr.data.category === d.category)).sort((a, b) => +b.data.completed - +a.data.completed).slice(0, 3);
 const url = `/services/${service.id}/`;
+const t = { title: d.title };
+const name = fill(pages.services.schemaName, t);
 const schema = [
   breadcrumbs([[pages.services.title, "/services/"], [d.title, url]]),
   {
     "@type": "Service",
-    name: `${d.title} renovation`,
-    serviceType: `${d.title} renovation`,
+    name,
+    serviceType: name,
     description: d.description,
     provider: { "@id": `${site.url}/#business` },
-    areaServed: { "@type": "City", name: "Brisbane" },
+    areaServed: { "@type": "City", name: site.region.city },
     offers: { "@type": "Offer", priceSpecification: { "@type": "PriceSpecification", minPrice: d.priceFrom, maxPrice: d.priceTo, priceCurrency: "AUD" } },
   },
 ];
 ---
 
-<Base title={`${d.title} renovations in Brisbane`} description={d.description} schema={schema}>
+<Base title={fill(pages.services.detailTitle, t)} description={d.description} schema={schema}>
   <div class="ds-container">
     <header class="page-head">
       <a class="link-arrow" href="/services/">All services</a>
-      <h1>{d.title} renovations</h1>
+      <h1>{fill(pages.services.detailHeading, t)}</h1>
       <p class="ds-lead">{d.summary}</p>
     </header>
     <div class="split">
@@ -55,14 +57,14 @@ const schema = [
           <div><dt>Typical price</dt><dd class="price">{priceRange(d.priceFrom, d.priceTo)}</dd></div>
           <div><dt>Time on site</dt><dd>{d.duration}</dd></div>
         </dl>
-        <a class="ds-button" href={`/get-a-price/?project=${d.room}`}>Get a price range</a>
+        <a class="ds-button" href={`/get-a-price/?project=${d.category}`}>Get a price range</a>
       </aside>
     </div>
   </div>
   {
     projects.length > 0 && (
       <section class="ds-section ds-container" aria-labelledby="related">
-        <div class="ds-section__head"><h2 class="ds-section__title" id="related">Recent {d.title.toLowerCase()}</h2></div>
+        <div class="ds-section__head"><h2 class="ds-section__title" id="related">{fill(pages.services.related, { title: d.title.toLowerCase() })}</h2></div>
         <div class="ds-grid">{projects.map((pr) => <ProjectCard project={pr} />)}</div>
       </section>
     )

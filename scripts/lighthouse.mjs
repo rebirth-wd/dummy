@@ -6,11 +6,13 @@
 import { launch } from "chrome-launcher";
 import lighthouse from "lighthouse";
 import { chromium } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:4321";
 const MIN = Number(process.env.LH_MIN ?? 95);
-const pages = (process.env.LH_PAGES ?? "/,/services/,/services/kitchens/,/projects/,/projects/bulimba-kitchen/,/about/,/faq/,/get-a-price/").split(",");
+// One service page and one project page, whichever this client has (first by file name).
+const first = (dir) => readdirSync(`src/content/${dir}`).filter((f) => f.endsWith(".md")).sort().slice(0, 1).map((f) => `/${dir}/${f.replace(/\.md$/, "")}/`);
+const pages = (process.env.LH_PAGES ?? ["/", "/services/", ...first("services"), "/projects/", ...first("projects"), "/about/", "/faq/", "/get-a-price/"].join(",")).split(",");
 const chrome = await launch({ chromePath: process.env.CHROME_PATH ?? chromium.executablePath(), chromeFlags: ["--headless=new", "--no-sandbox"] });
 mkdirSync("lighthouse", { recursive: true });
 const rows = [];

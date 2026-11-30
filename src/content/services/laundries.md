@@ -1,6 +1,6 @@
 ---
 title: Laundries
-room: laundry
+category: laundry
 order: 4
 summary: Laundries that hide the mess. Full-height storage, a proper sink and room to fold, often done alongside a bathroom.
 description: Laundry renovations in Brisbane, often paired with a bathroom to share trades and save. Most laundries $15k to $30k.

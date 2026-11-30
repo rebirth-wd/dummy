@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import Logo from "./Logo.astro";
 import { site } from "../site.config";
+import { pages } from "../content/pages";
 import { ctaNav, primaryNav } from "../lib/nav";
 const services = (await getCollection("services")).sort((a, b) => a.data.order - b.data.order);
 const year = new Date().getFullYear();
@@ -12,7 +13,7 @@ const year = new Date().getFullYear();
     <div class="ds-footer__grid">
       <div>
         <Logo />
-        <p>{site.tagline}. Design and build, one crew, fixed prices.</p>
+        <p>{site.tagline}. {pages.footer.blurb}</p>
       </div>
       <nav aria-labelledby="site-menu">
         <h2 id="site-menu" tabindex="-1">Menu</h2>
@@ -39,10 +40,10 @@ const year = new Date().getFullYear();
     <div class="ds-footer__legal">
       <p>
         © {year} {site.legalName} · ABN {site.abn} · {site.licence} · <a href="/privacy/">Privacy policy</a> · <a href="/credits/">Photo credits</a>
-        {/* Revealed by <pulse-consent> only when the banner is switched on in Pulse. */}
-        <span data-pulse-consent hidden aria-hidden="true"> · </span><a href="#" data-pulse-consent hidden>Privacy choices</a>
+        {/* Revealed by <pulse-consent> only when the banner is switched on in Pulse. Left out with the banner setting off. */}
+        {site.pulseSiteKey && site.pulseConsentBanner && <Fragment><span data-pulse-consent hidden aria-hidden="true"> · </span><a href="#" data-pulse-consent hidden>Privacy choices</a></Fragment>}
       </p>
-      <p>Demo site for a fictional business, built by Rebirth Web Design.</p>
+      {pages.footer.note && <p>{pages.footer.note}</p>}
     </div>
   </div>
 </footer>

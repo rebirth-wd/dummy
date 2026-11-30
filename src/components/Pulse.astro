@@ -2,12 +2,13 @@
 /**
  * Rebirth Pulse on every page (D6, D9): records the visit in the visitor's own browser (no network) and
  * defines <pulse-enquiry> and <pulse-consent> (the privacy-choices banner, shown only when Pulse has it
- * switched on for this site). Bundled from npm, so it is first-party JS. Off when site.pulseSiteKey is empty.
+ * switched on for this site; left out entirely when site.pulseConsentBanner is false, so no visitor asks Pulse
+ * about it). Bundled from npm, so it is first-party JS. Off when site.pulseSiteKey is empty.
  */
 import { site } from "../site.config";
 ---
 
-{site.pulseSiteKey && <pulse-consent site-key={site.pulseSiteKey} api-base={site.pulseApiBase} />}
+{site.pulseSiteKey && site.pulseConsentBanner && <pulse-consent site-key={site.pulseSiteKey} api-base={site.pulseApiBase} />}
 {
   site.pulseSiteKey && (
     <script>

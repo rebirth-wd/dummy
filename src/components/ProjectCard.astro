@@ -11,13 +11,13 @@ const H = `h${headingLevel}` as "h2" | "h3";
 const d = project.data;
 ---
 
-<article class="ds-media-card" data-room={d.room} data-style={d.style}>
+<article class="ds-media-card" data-category={d.category} data-style={d.style}>
   <div class="ds-media-card__media"><Photo photo={d.cover} sizes="(min-width: 72rem) 22rem, (min-width: 40rem) 45vw, 92vw" widths={[400, 640, 900]} /></div>
   <div class="ds-media-card__body">
-    <p class="ds-media-card__meta">{d.suburb} · {titleCase(d.room)}</p>
+    <p class="ds-media-card__meta">{d.suburb} · {titleCase(d.category)}</p>
     <H class="ds-media-card__title"><a href={`/projects/${project.id}/`}>{d.title}</a></H>
     <ul class="ds-tags" aria-label="Details">
-      <li><span class="ds-badge">{titleCase(d.style)}</span></li>
+      {d.style && <li><span class="ds-badge">{titleCase(d.style)}</span></li>}
       <li><span class="ds-badge ds-badge--won">{d.budget}</span></li>
     </ul>
   </div>

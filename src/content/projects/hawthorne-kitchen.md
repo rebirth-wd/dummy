@@ -1,7 +1,7 @@
 ---
 title: A mid-century kitchen in Hawthorne
 suburb: Hawthorne
-room: kitchen
+category: kitchen
 style: mid-century
 budget: $70k to $100k
 duration: 6 weeks

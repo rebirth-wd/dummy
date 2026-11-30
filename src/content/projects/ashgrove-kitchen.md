@@ -1,7 +1,7 @@
 ---
 title: A coastal kitchen for entertaining in Ashgrove
 suburb: Ashgrove
-room: kitchen
+category: kitchen
 style: coastal
 budget: $55k to $80k
 duration: 5 weeks

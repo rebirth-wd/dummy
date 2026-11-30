@@ -1,13 +1,14 @@
 ---
 /** "Photo: Name on Unsplash" credit, as the Unsplash API guidelines ask. Renders nothing for local photos. */
 import { getEntry } from "astro:content";
+import { site } from "../site.config";
 interface Props {
   photo: { id: string; collection: "photos" } | string;
 }
 const { photo } = Astro.props;
 const entry = typeof photo === "string" ? await getEntry("photos", photo) : await getEntry(photo);
 const u = entry?.data.unsplash;
-const ref = "?utm_source=rebirth_dummy&utm_medium=referral";
+const ref = `?utm_source=${site.unsplashAppName}&utm_medium=referral`;
 ---
 
 {

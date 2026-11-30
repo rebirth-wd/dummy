@@ -39,8 +39,8 @@ const url = `/projects/${project.id}/`;
       <aside aria-label="Project details">
         <dl class="facts">
           <div><dt>Suburb</dt><dd>{d.suburb}</dd></div>
-          <div><dt>Room</dt><dd>{titleCase(d.room)}</dd></div>
-          <div><dt>Style</dt><dd>{titleCase(d.style)}</dd></div>
+          <div><dt>{pages.projects.categoryLabel}</dt><dd>{titleCase(d.category)}</dd></div>
+          {d.style && <div><dt>{pages.projects.styleLabel}</dt><dd>{titleCase(d.style)}</dd></div>}
           <div><dt>Budget</dt><dd>{d.budget}</dd></div>
           <div><dt>Time on site</dt><dd>{d.duration}</dd></div>
           <div><dt>Completed</dt><dd>{monthYear(d.completed)}</dd></div>

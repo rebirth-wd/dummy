@@ -2,6 +2,7 @@
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
 import { ctaNav, isCurrent, primaryNav } from "../lib/nav";
+import { pages } from "../content/pages";
 const path = Astro.url.pathname;
 ---
 
@@ -23,7 +24,7 @@ const path = Astro.url.pathname;
     </nav>
     <div class="ds-nav__actions">
       <button class="ds-search-trigger" type="button" data-search-open data-js-only aria-keyshortcuts="Control+K Meta+K">
-        <Icon name="search" size={18} /><span class="ds-visually-hidden">Search: </span><span>Rooms, suburbs, prices</span><kbd>Ctrl K</kbd>
+        <Icon name="search" size={18} /><span class="ds-visually-hidden">Search: </span><span>{pages.search.button}</span><kbd>Ctrl K</kbd>
       </button>
       <a class="ds-button" href={ctaNav.href}>{ctaNav.label}</a>
     </div>

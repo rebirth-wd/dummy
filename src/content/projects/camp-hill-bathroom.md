@@ -1,7 +1,7 @@
 ---
 title: A family bathroom with a freestanding bath in Camp Hill
 suburb: Camp Hill
-room: bathroom
+category: bathroom
 style: modern
 budget: $40k to $60k
 duration: 4 weeks
