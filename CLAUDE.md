@@ -2,7 +2,7 @@
 
 Demo site for a fictional premium kitchen and bathroom renovator in Brisbane. It is the sales demo, Pulse tenant #1, and the template for every client rebuild. Cross-repo rules (budget, workflow, compliance, phases) are in the project instructions; this file covers this repo only. Phases start automatically once the previous phase's exit criteria are met; there is no confirmation gate. Decisions are in rebirth-wd/pulse-app DECISIONS.md (site: D6, D8, D13, D14).
 
-> Status: Phase 5 built. All V1 pages, `/api/contact` fallback Worker, CI (tests + Lighthouse), deploy-on-main. Pulse tenant #1: `src/components/Pulse.astro` loads `@rebirth-wd/pulse-widget` from npm, which upgrades `<pulse-enquiry>` on Get a price; the plain form stays as the fallback.
+> Status: Phase 5 built. All V1 pages, `/api/contact` fallback Worker, CI (tests + Lighthouse), deploy-on-main. Pulse tenant #1: `src/components/Pulse.astro` loads `@rebirth-wd/pulse-widget` from npm, which upgrades `<pulse-enquiry>` on Get a price; the plain form stays as the fallback. The template is content-only for any trade or city (D54): see "Clone-and-swap template" and README.md.
 
 ## Autonomy
 
