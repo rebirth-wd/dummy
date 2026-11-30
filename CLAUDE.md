@@ -1,12 +1,12 @@
-# dummy
+# pulse-site
 
-Demo site for a fictional premium kitchen and bathroom renovator in Brisbane. It is the sales demo, Pulse tenant #1, and the template for every client rebuild. Cross-repo rules (budget, workflow, compliance, phases) are in the project instructions; this file covers this repo only. Phases start automatically once the previous phase's exit criteria are met; there is no confirmation gate. Decisions are in rebirth-wd/rebirth-pulse DECISIONS.md (site: D6, D8, D13, D14).
+Demo site for a fictional premium kitchen and bathroom renovator in Brisbane. It is the sales demo, Pulse tenant #1, and the template for every client rebuild. Cross-repo rules (budget, workflow, compliance, phases) are in the project instructions; this file covers this repo only. Phases start automatically once the previous phase's exit criteria are met; there is no confirmation gate. Decisions are in rebirth-wd/pulse-app DECISIONS.md (site: D6, D8, D13, D14).
 
 > Status: Phase 5 built. All V1 pages, `/api/contact` fallback Worker, CI (tests + Lighthouse), deploy-on-main. Pulse tenant #1: `src/components/Pulse.astro` loads `@rebirth-wd/pulse-widget` from npm, which upgrades `<pulse-enquiry>` on Get a price; the plain form stays as the fallback.
 
 ## Autonomy
 
-Never stop to ask Alex, and never leave work waiting on a decision card. Make the call, pick the simplest reversible option, record it in rebirth-pulse DECISIONS.md and keep building. Anything that needs Alex's hands (accounts, real secrets, payment, domain verification, legal review) is built pluggable behind config and mocks and goes in a "Needs Alex" list in the final report. Budget is $0: never spend money or call a paid service live; build it switched off. When one option needs Alex and another doesn't, build the one that doesn't now.
+Never stop to ask Alex, and never leave work waiting on a decision card. Make the call, pick the simplest reversible option, record it in pulse-app DECISIONS.md and keep building. Anything that needs Alex's hands (accounts, real secrets, payment, domain verification, legal review) is built pluggable behind config and mocks and goes in a "Needs Alex" list in the final report. Budget is $0: never spend money or call a paid service live; build it switched off. When one option needs Alex and another doesn't, build the one that doesn't now.
 
 ## Pull requests
 
