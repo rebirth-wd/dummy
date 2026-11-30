@@ -56,7 +56,7 @@ If a client change needs edits outside these files, the template is missing a se
 - Tests read what to expect from the content (`tests/content.ts`), never from literals, so a clone's checks stay green when content is swapped. A new test follows the same rule. Tests for something a client may not have (Pulse site key, banner, Unsplash photos, styles) skip with a reason.
 - `pulseConsentBanner` is true only where the banner is switched on in Pulse: while true every visitor asks the Pulse API about it (and Lighthouse on localhost logs that call as a console error, which is the demo's 96 in best practices). The demo keeps it true so the banner can be shown from the operator console.
 - The demo's Worker is still named `rebirth-dummy` in `wrangler.jsonc`: renaming it changes the live address, so that is Alex's call.
-- Client sites are separate copies for now. Sharing the template code between them (one repo, or a package) is deferred until client 2 or 3 (see DECISIONS.md).
+- Client sites are separate copies for now. Sharing the template code between them (one repo, or a package) is deferred until client 2 or 3 (D55). The content-only rules above are D54.
 
 ## V1 pages
 
