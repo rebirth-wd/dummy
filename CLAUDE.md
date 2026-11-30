@@ -8,6 +8,10 @@ Demo site for a fictional premium kitchen and bathroom renovator in Brisbane. It
 
 Never stop to ask Alex, and never leave work waiting on a decision card. Make the call, pick the simplest reversible option, record it in rebirth-pulse DECISIONS.md and keep building. Anything that needs Alex's hands (accounts, real secrets, payment, domain verification, legal review) is built pluggable behind config and mocks and goes in a "Needs Alex" list in the final report. Budget is $0: never spend money or call a paid service live; build it switched off. When one option needs Alex and another doesn't, build the one that doesn't now.
 
+## Pull requests
+
+Every change goes through a PR, and no PR waits for a person. Right after opening one, turn on auto-merge (squash; `gh pr merge --auto --squash` or the GitHub tool's auto-merge call). If GitHub refuses because `main` has no required checks for auto-merge to wait on, the thread that opened the PR stays on it and squash-merges it the moment CI is green. A red check is fixed in the same thread, then merged. Never leave a PR open for review and never ask Alex to merge. The only exception is a PR Alex names himself (currently rebirth-pulse #29).
+
 ## Stack
 
 - Astro 7, static output, hosted on Cloudflare Workers static assets (not Pages).
