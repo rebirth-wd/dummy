@@ -12,6 +12,12 @@ Never stop to ask Alex, and never leave work waiting on a decision card. Make th
 
 Every change goes through a PR, and no PR waits for a person. Right after opening one, turn on auto-merge (squash; `gh pr merge --auto --squash` or the GitHub tool's auto-merge call). If GitHub refuses because `main` has no required checks for auto-merge to wait on, the thread that opened the PR stays on it and squash-merges it the moment CI is green. A red check is fixed in the same thread, then merged. Never leave a PR open for review and never ask Alex to merge. The only exception is a PR Alex names himself (currently rebirth-pulse #29).
 
+## Working alongside other threads
+
+- Before opening a PR, and whenever it reports a conflict: `git fetch origin main && git merge origin/main`, resolve keeping both changes, re-run what the merge touched, push.
+- `package-lock.json` conflict: take main's (`git checkout origin/main -- package-lock.json`), then `npm install` and commit. Never hand-edit it.
+- A live URL is unreachable from the thread: read the deploy's GitHub Actions run and prove behaviour locally; say plainly that the live URL was not checked. A setting a thread cannot change, or a permission prompt, goes under "Needs Alex" with exact click steps while the rest of the work continues.
+
 ## Stack
 
 - Astro 7, static output, hosted on Cloudflare Workers static assets (not Pages).

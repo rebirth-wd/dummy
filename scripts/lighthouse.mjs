@@ -1,5 +1,8 @@
 // Lighthouse mobile audit of the built site (astro preview must be running, or pass BASE_URL).
 // Uses the Playwright Chromium (cloud: /opt/pw-browsers). Fails if any category on any page scores below MIN.
+// One Lighthouse run is noisy (a shared CI runner can cost several points), so a page with a score under MIN is
+// measured LH_RUNS times in all and judged on the median of each category (D43). A page that is really under MIN
+// still fails; the threshold itself is unchanged.
 import { launch } from "chrome-launcher";
 import lighthouse from "lighthouse";
 import { chromium } from "@playwright/test";
@@ -12,15 +15,29 @@ const chrome = await launch({ chromePath: process.env.CHROME_PATH ?? chromium.ex
 mkdirSync("lighthouse", { recursive: true });
 const rows = [];
 let failed = false;
+const RUNS = Math.max(1, Number(process.env.LH_RUNS ?? 3));
+const audit = async (path) => (await lighthouse(BASE + path, { port: chrome.port, output: "json", logLevel: "error" }, undefined)).lhr;
+const scores = (lhr) => Object.fromEntries(Object.entries(lhr.categories).map(([k, c]) => [k, Math.round((c.score ?? 0) * 100)]));
+const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 for (const path of pages) {
-  const { lhr } = await lighthouse(BASE + path, { port: chrome.port, output: "json", logLevel: "error" }, undefined);
-  const s = Object.fromEntries(Object.entries(lhr.categories).map(([k, c]) => [k, Math.round((c.score ?? 0) * 100)]));
-  rows.push({ path, ...s, lcp: lhr.audits["largest-contentful-paint"].displayValue, cls: lhr.audits["cumulative-layout-shift"].displayValue });
+  let lhr = await audit(path);
+  let s = scores(lhr);
+  let runs = 1;
+  if (Object.values(s).some((v) => v < MIN) && RUNS > 1) {
+    const all = [lhr];
+    while (all.length < RUNS) all.push(await audit(path));
+    runs = all.length;
+    console.log(`  ${path} first run ${JSON.stringify(s)}; all ${runs} runs: ${all.map((l) => JSON.stringify(scores(l))).join(" ")}`);
+    s = Object.fromEntries(Object.keys(s).map((k) => [k, median(all.map((l) => scores(l)[k]))]));
+    // Report the run whose performance score is the median one, so the saved JSON matches the verdict.
+    lhr = all.find((l) => scores(l).performance === s.performance) ?? lhr;
+  }
+  rows.push({ path, ...s, runs, lcp: lhr.audits["largest-contentful-paint"].displayValue, cls: lhr.audits["cumulative-layout-shift"].displayValue });
   writeFileSync(`lighthouse/${path.replace(/\W+/g, "_") || "home"}.json`, JSON.stringify(lhr));
   for (const [k, v] of Object.entries(s)) if (v < MIN) {
     failed = true;
     const bad = Object.values(lhr.audits).filter((a) => a.score !== null && a.score < 1 && lhr.categories[k].auditRefs.some((r) => r.id === a.id && r.weight > 0));
-    console.log(`  ${path} ${k}=${v}: ${bad.map((a) => a.id).join(", ")}`);
+    console.log(`  ${path} ${k}=${v} (median of ${runs}): ${bad.map((a) => a.id).join(", ")}`);
   }
 }
 await chrome.kill();
