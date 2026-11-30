@@ -73,3 +73,7 @@ Brief allows 5 to 7 pages. Built in Phase 4: Home, Services (kitchens and bathro
 
 - Playwright against `astro preview` or `wrangler dev` on localhost: pages render, nav and enquiry flow work with and without JS, axe has no violations, reduced-motion is honoured.
 - Mock the Pulse API and Resend in tests. Turnstile test keys only.
+
+## Security checks
+
+`.github/workflows/security.yml`: CodeQL on every change and weekly, plus an audit of shipped packages that opens an issue when the weekly run finds a high or critical vulnerability. `SECURITY.md` and `public/.well-known/security.txt` tell researchers where to report; `tests/security.spec.ts` fails when the file's `Expires` date is under 30 days away, so move the date forward then.
