@@ -23,6 +23,10 @@ const config = {
 async function mockPulse(page: Page) {
   const sent: Record<string, unknown>[] = [];
   await page.route(`${PULSE_API}/v1/widget/config?key=pk_calder_vale_demo`, (r) => r.fulfill({ json: config, headers: { "access-control-allow-origin": "*" } }));
+  // A reachable Pulse also answers <pulse-consent>. The banner is off for this site, as it is until the operator switches it on.
+  await page.route(`${PULSE_API}/v1/consent/config?key=pk_calder_vale_demo`, (r) =>
+    r.fulfill({ json: { enabled: false, siteName: "Calder + Vale", privacyUrl: "http://localhost:4321/privacy/", version: 1 }, headers: { "access-control-allow-origin": "*" } }),
+  );
   await page.route(`${PULSE_API}/v1/enquiries`, async (r) => {
     sent.push(JSON.parse(r.request().postData() ?? "{}"));
     await r.fulfill({ status: 201, json: { id: "00000000-0000-4000-8000-000000000001", estimate: { min: 32000, max: 65000 } }, headers: { "access-control-allow-origin": "*" } });

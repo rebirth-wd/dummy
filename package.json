@@ -20,7 +20,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
     "@rebirth-wd/design-system": "^0.2.0",
-    "@rebirth-wd/pulse-widget": "^0.1.0",
+    "@rebirth-wd/pulse-widget": "^0.2.0",
     "astro": "^7.4.13"
   },
   "devDependencies": {
