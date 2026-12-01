@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Clone-and-swap file 4 of 4: Worker name and routes per client.
-  "name": "rebirth-dummy",
+  "name": "pulse-site",
   "compatibility_date": "2026-11-20",
   // D8/D13: Workers static assets serve the Astro build. The Worker only runs for /api/* (D6 fallback form).
   "main": "worker/index.ts",
