@@ -1,9 +1,12 @@
 /**
- * Worker entry (D6, D13). Static assets serve every page; this only handles POST /api/contact, the no-JS
- * fallback enquiry form. It emails the business via Resend so enquiries still arrive if the Pulse API is down.
+ * Worker entry (D6, D13, pulse-app D63). Static assets serve every page; this only handles POST /api/contact, the
+ * site's own enquiry form (no JavaScript, or the Pulse widget could not load).
+ * With a Pulse site key the enquiry goes into Pulse first, so it lands in the business's enquiry tracker like
+ * any other. Only if Pulse cannot take it is it emailed to the business via Resend, so an enquiry is never lost.
  * Secrets: RESEND_API_KEY, CONTACT_TO (business inbox). Var: CONTACT_FROM (verified sender).
  */
 import { projectLabel, validateEnquiry, type Enquiry } from "../src/lib/enquiry";
+import { site } from "../src/site.config";
 
 export interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
@@ -12,6 +15,9 @@ export interface Env {
   CONTACT_FROM?: string;
   /** Overridable in tests only; defaults to Resend's API. */
   RESEND_API_URL?: string;
+  /** Overridable in tests only; default to src/site.config.ts. An empty key means this site does not use Pulse. */
+  PULSE_SITE_KEY?: string;
+  PULSE_API_BASE?: string;
 }
 
 const THANKS = "/get-a-price/thanks/";
@@ -49,6 +55,11 @@ export async function handleContact(request: Request, env: Env, fetcher: typeof 
   const result = validateEnquiry(raw);
   if (!result.ok) return reply(wantsJson, 422, { ok: false, errors: result.errors });
 
+  const pulse = await sendToPulse(result.data, new URL(request.url).origin, env, fetcher);
+  if (pulse === "stored") return success(wantsJson);
+  // Pulse is up and says this website is sending too many: emailing them instead would only move the flood.
+  if (pulse === "busy") return reply(wantsJson, 429, { ok: false, error: "We are getting a lot of enquiries right now. Please try again in a minute, or call us." });
+
   if (!env.RESEND_API_KEY || !env.CONTACT_TO) {
     return reply(wantsJson, 503, { ok: false, error: "The enquiry form is not configured yet. Please call us." });
   }
@@ -60,6 +71,44 @@ export async function handleContact(request: Request, env: Env, fetcher: typeof 
   });
   if (!res.ok) return reply(wantsJson, 502, { ok: false, error: "Sorry, your enquiry did not send. Please try again, or call us." });
   return success(wantsJson);
+}
+
+/**
+ * Posts the enquiry into Pulse as the widget would. "stored" = it is in the enquiry tracker; "busy" = Pulse's
+ * flood limit; "unavailable" = no site key, Pulse down or slow, or Pulse would not take it (the caller emails it).
+ * The Origin is this site's own address, which Pulse checks against the site's allowed origins.
+ */
+export async function sendToPulse(e: Enquiry, origin: string, env: Pick<Env, "PULSE_SITE_KEY" | "PULSE_API_BASE">, fetcher: typeof fetch = fetch): Promise<"stored" | "busy" | "unavailable"> {
+  const siteKey = env.PULSE_SITE_KEY ?? site.pulseSiteKey;
+  if (!siteKey) return "unavailable";
+  const body = {
+    siteKey,
+    project: e.project,
+    budget: e.budget || undefined,
+    timing: e.timing || undefined,
+    suburb: e.suburb || undefined,
+    name: e.name,
+    email: e.email,
+    phone: e.phone || undefined,
+    message: e.message || undefined,
+    consent: true,
+    page: e.page || undefined,
+  };
+  try {
+    const res = await fetcher(`${(env.PULSE_API_BASE ?? site.pulseApiBase).replace(/\/$/, "")}/v1/enquiries`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.status === 201) return "stored";
+    if (res.status === 429) return "busy";
+    console.warn("[contact] Pulse did not take the enquiry, emailing it instead", res.status);
+    return "unavailable";
+  } catch (err) {
+    console.warn("[contact] Pulse could not be reached, emailing the enquiry instead", err);
+    return "unavailable";
+  }
 }
 
 export function buildEmail(e: Enquiry, env: Pick<Env, "CONTACT_TO" | "CONTACT_FROM">) {

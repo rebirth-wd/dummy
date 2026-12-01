@@ -2,7 +2,7 @@
 
 Demo site for a fictional premium kitchen and bathroom renovator in Brisbane. It is the sales demo, Pulse tenant #1, and the template for every client rebuild. Cross-repo rules (budget, workflow, compliance, phases) are in the project instructions; this file covers this repo only. Phases start automatically once the previous phase's exit criteria are met; there is no confirmation gate. Decisions are in rebirth-wd/pulse-app DECISIONS.md (site: D6, D8, D13, D14).
 
-> Status: Phase 5 built. All V1 pages, `/api/contact` fallback Worker, CI (tests + Lighthouse), deploy-on-main. Pulse tenant #1: `src/components/Pulse.astro` loads `@rebirth-wd/pulse-widget` from npm, which upgrades `<pulse-enquiry>` on Get a price; the plain form stays as the fallback. The template is content-only for any trade or city (D54): see "Clone-and-swap template" and README.md.
+> Status: Phase 5 built. All V1 pages, `/api/contact` fallback Worker, CI (tests + Lighthouse), deploy-on-main. Pulse tenant #1: `src/components/Pulse.astro` loads `@rebirth-wd/pulse-widget` from npm, which upgrades `<pulse-enquiry>` on the home page and Get a price; the plain form inside it is only the fallback. The template is content-only for any trade or city (D54): see "Clone-and-swap template" and README.md.
 
 ## Autonomy
 
@@ -21,7 +21,8 @@ Every change goes through a PR, and no PR waits for a person. Right after openin
 ## Stack
 
 - Astro 7, static output, hosted on Cloudflare Workers static assets (not Pages).
-- One small on-demand endpoint, `/api/contact`, for the no-JS fallback form (D6). It sends via Resend direct to the business so it works if the Pulse API is down.
+- One enquiry form, `src/components/EnquiryForm.astro`, on the home page and Get a price. No other contact form: never add one (pulse-app D63). Which questions are compulsory is `enquiryOptions.required` in `options.ts`; tick the same ones in the Pulse dashboard's Settings.
+- One small on-demand endpoint, `/api/contact`, for the fallback form (no JavaScript, or Pulse unreachable; D6). It posts the enquiry into Pulse first, so it reaches the enquiry tracker, and emails the business via Resend only if Pulse cannot take it. `global_fetch_strictly_public` in `wrangler.jsonc` is what lets one Worker call the other: keep it.
 - Consumes `@rebirth-wd/design-system` and `@rebirth-wd/pulse-widget` from public npm (pinned `^0.x`). Never copy their code in.
 - Styles: `src/layouts/Base.astro` imports `@rebirth-wd/design-system/styles.css` then `src/styles/tokens.css`. Brand overrides go in `@layer ds.brand` on `:root`, `--ds-*` variables only.
 - Design direction: Subtropic (D14). Use design-system tokens; no hard-coded colours, fonts or spacing in pages.
@@ -76,7 +77,7 @@ Brief allows 5 to 7 pages. Built in Phase 4: Home, Services (kitchens and bathro
 
 ## Testing
 
-- `npm run test:unit`: vitest for `worker/` (the contact endpoint, Resend mocked), `src/integrations/` (redirects) and `scripts/` (the new-client script, run in memory against this repo's files).
+- `npm run test:unit`: vitest for `worker/` (the contact endpoint, Pulse and Resend mocked), `src/integrations/` (redirects) and `scripts/` (the new-client script, run in memory against this repo's files).
 
 - Playwright against `astro preview` or `wrangler dev` on localhost: pages render, nav and enquiry flow work with and without JS, axe has no violations, reduced-motion is honoured.
 - Mock the Pulse API and Resend in tests. Turnstile test keys only.

@@ -10,7 +10,19 @@ const option = projectOption(service.category)!;
 /** Picks a project. The radio itself sits under its styled label, so click the label, as a person does. */
 const choose = (page: Page, label: string) => page.locator("label.ds-choice").filter({ has: page.getByText(label, { exact: true }) }).click();
 
+/** Questions this client made compulsory (options.ts `required`), answered as a customer would. */
+const required = enquiryOptions.required;
+async function answerCompulsory(page: Page) {
+  if (required.includes("budget")) await page.getByLabel("Budget").selectOption(enquiryOptions.budgets[1]!);
+  if (required.includes("timing")) await page.getByLabel("When would you like to start?").selectOption(enquiryOptions.timings[0]!);
+  if (required.includes("suburb")) await page.locator("#suburb").fill("Sampleton");
+  if (required.includes("phone")) await page.getByLabel("Phone").fill("0400 000 000");
+}
+/** Both pages carry the one enquiry form. There is no other contact form on the site. */
+const FORM_PAGES = ["/", "/get-a-price/"];
+
 // The /api/contact Worker is not running under astro preview: every test mocks it, so nothing is emailed.
+// The Pulse API is unreachable in these tests (fixtures.ts), which is exactly when a visitor sees this form.
 
 test("quick-start chip preselects the project and shows a ballpark range", async ({ page }) => {
   await page.goto("/");
@@ -37,7 +49,9 @@ test("shows inline errors, focuses the first invalid field, and sends nothing", 
   await page.route("**/api/contact", (r) => ((called = true), r.abort()));
   await page.goto("/get-a-price/");
   await page.getByRole("button", { name: copy.submit }).click();
-  await expect(page.locator("[data-form-error]")).toHaveText("Please fix 4 things before sending.");
+  // Project, name, email and consent, plus whatever this client made compulsory.
+  await expect(page.locator("[data-form-error]")).toHaveText(`Please fix ${4 + required.length} things before sending.`);
+  for (const field of required) await expect(page.locator(`#${field}-error`)).not.toBeEmpty();
   await expect(page.getByRole("radio", { name: options[0]!.label, exact: true })).toBeFocused();
   await expect(page.locator("#email-error")).toHaveText(/Enter an email address/);
   await expect(page.getByLabel("Email *")).toHaveAttribute("aria-invalid", "true");
@@ -53,8 +67,9 @@ test("submits with JS and lands on the thanks page", async ({ page }) => {
   });
   await page.goto("/get-a-price/");
   await choose(page, option.label);
+  await answerCompulsory(page);
   await page.getByLabel("Budget").selectOption(enquiryOptions.budgets[1]!);
-  await page.getByLabel("Suburb", { exact: true }).fill("New Farm");
+  await page.locator("#suburb").fill("New Farm");
   await page.getByLabel("Your name *").fill("Sam Test");
   await page.getByLabel("Email *").fill("sam@example.com");
   await page.getByRole("checkbox").check();
@@ -70,6 +85,7 @@ test("submits with JS and lands on the thanks page", async ({ page }) => {
 test("shows a retry message when the server fails", async ({ page }) => {
   await page.route("**/api/contact", (r) => r.fulfill({ status: 502, json: { ok: false, error: "x" } }));
   await page.goto(`/get-a-price/?project=${option.value}`);
+  await answerCompulsory(page);
   await page.getByLabel("Your name *").fill("Sam Test");
   await page.getByLabel("Email *").fill("sam@example.com");
   await page.getByRole("checkbox").check();
@@ -79,12 +95,54 @@ test("shows a retry message when the server fails", async ({ page }) => {
   await expect(page.getByRole("button", { name: copy.submit })).toBeEnabled();
 });
 
-test("has Privacy Act consent wording and a privacy policy link", async ({ page }) => {
+for (const path of FORM_PAGES) {
+  test(`${path} has the one enquiry form, with Privacy Act consent wording and a privacy policy link`, async ({ page }) => {
+    await page.goto(path);
+    // One form on the page, inside the Pulse mount point: no second, plain contact form beside it.
+    await expect(page.locator("main form")).toHaveCount(1);
+    await expect(page.locator("pulse-enquiry#enquiry form")).toHaveCount(1);
+    const consent = page.locator("#consent-text");
+    await expect(consent).toContainText("privacy policy");
+    await expect(consent.getByRole("link", { name: /privacy policy/i })).toHaveAttribute("href", "/privacy/");
+    for (const field of required) await expect(page.locator(`#${field}`)).toHaveAttribute("required", "");
+  });
+}
+
+test("a compulsory question left empty is refused in the browser and nothing is sent", async ({ page }) => {
+  test.skip(required.length === 0, "this client made no extra question compulsory");
+  let called = false;
+  await page.route("**/api/contact", (r) => ((called = true), r.abort()));
   await page.goto("/get-a-price/");
-  const consent = page.locator("#consent-text");
-  await expect(consent).toContainText("privacy policy");
-  await expect(consent.getByRole("link", { name: /privacy policy/i })).toHaveAttribute("href", "/privacy/");
-  await expect(page.locator("pulse-enquiry#enquiry form")).toHaveCount(1);
+  await choose(page, option.label);
+  await page.getByLabel("Your name *").fill("Sam Test");
+  await page.getByLabel("Email *").fill("sam@example.com");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: copy.submit }).click();
+  await expect(page.locator("[data-form-error]")).toHaveText(`Please fix ${required.length === 1 ? "1 thing" : `${required.length} things`} before sending.`);
+  await expect(page.locator(`#${required[0]}`)).toBeFocused();
+  await expect(page.locator(`#${required[0]}`)).toHaveAttribute("aria-invalid", "true");
+  expect(called).toBe(false);
+});
+
+test("the home page form sends like the one on Get a price", async ({ page }) => {
+  let body = "";
+  await page.route("**/api/contact", async (route) => {
+    body = route.request().postData() ?? "";
+    await route.fulfill({ json: { ok: true, redirect: "/get-a-price/thanks/" } });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 2, name: pages.home.enquiry.heading })).toBeVisible();
+  await choose(page, option.label);
+  await expect(page.locator("[data-estimate]")).toHaveText(estimateFor(option)!);
+  await answerCompulsory(page);
+  await page.getByLabel("Your name *").fill("Sam Test");
+  await page.getByLabel("Email *").fill("sam@example.com");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: copy.submit }).click();
+  await expect(page).toHaveURL(/\/get-a-price\/thanks\/$/);
+  expect(body).toContain(`name="project"\r\n\r\n${option.value}`);
+  // The tracker is told which page the enquiry came from.
+  expect(body).toContain('name="page"\r\n\r\n/\r\n');
 });
 
 test.describe("without JavaScript", () => {
@@ -105,6 +163,7 @@ test.describe("without JavaScript", () => {
     });
     await page.goto("/get-a-price/");
     await choose(page, option.label);
+    await answerCompulsory(page);
     await page.getByLabel("Your name *").fill("Sam Test");
     await page.getByLabel("Email *").fill("sam@example.com");
     await page.getByRole("checkbox").check();

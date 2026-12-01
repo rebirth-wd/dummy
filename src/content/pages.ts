@@ -12,6 +12,12 @@ export const pages = {
     heading: ["Love cooking in it.", "Love soaking in it."],
     lead: "Bright, practical rooms designed for Queensland living, built by one crew from demolition to the last grout line.",
     quickStart: { heading: "What's the project?", hint: "Pick one to get a ballpark price in about a minute." },
+    /** The enquiry form at the foot of the home page. The same form is on Get a price; there is no other contact form. */
+    enquiry: {
+      eyebrow: "Get a price",
+      heading: "Tell us about your project",
+      lead: "A few quick questions, then a ballpark price range from similar jobs. We reply within one business day.",
+    },
     trust: [
       { strong: "4.9★", text: "from 212 Google reviews (sample)" },
       { strong: "6 yr", text: "workmanship warranty" },

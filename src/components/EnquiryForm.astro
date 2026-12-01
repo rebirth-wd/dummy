@@ -1,17 +1,19 @@
 ---
 /**
- * Fallback enquiry form (D6). Plain HTML that posts to the site's own /api/contact, so it works without JS
- * and if the Pulse API is down. JS adds inline validation, a ballpark range and async submit.
- * When site.pulseSiteKey is set, the Pulse widget (@rebirth-wd/pulse-widget, defined in Base.astro) upgrades this
- * mount point into the one-question flow. This form stays as the fallback if the Pulse API is unreachable.
+ * The site's one enquiry form (D6, pulse-app D63), used on the home page and on Get a price. There is no separate
+ * contact form. With site.pulseSiteKey set, the Pulse widget (@rebirth-wd/pulse-widget, defined in Pulse.astro)
+ * turns this mount point into the one-question flow that feeds the business's enquiry tracker.
+ * The plain HTML form inside is only the fallback: it is what shows without JavaScript, while the widget loads and
+ * if Pulse cannot be reached. It posts to the site's own /api/contact, which sends it into Pulse too.
  */
 import { getCollection } from "astro:content";
 import { site } from "../site.config";
 import { pages } from "../content/pages";
-import { budgetOptions, projectOptions, timingOptions } from "../lib/enquiry";
+import { budgetOptions, isRequired, projectOptions, timingOptions } from "../lib/enquiry";
 import { fill } from "../lib/format";
 import { priceRange } from "../lib/format";
 const c = pages.getAPrice;
+const must = { budget: isRequired("budget"), timing: isRequired("timing"), suburb: isRequired("suburb"), phone: isRequired("phone") };
 const services = await getCollection("services");
 // Ballpark shown under the project choice: the matching service's range, or the sum of several (options.ts `sumOf`).
 const ranges: Record<string, string> = {};
@@ -45,24 +47,27 @@ const estimates = Object.fromEntries(Object.entries(ranges).map(([value, range])
 
     <div class="form-row">
       <div class="ds-field">
-        <label class="ds-label" for="budget">Budget</label>
-        <select class="ds-input" id="budget" name="budget">
-          <option value="">Choose one (optional)</option>
+        <label class="ds-label" for="budget">Budget {must.budget && <span aria-hidden="true">*</span>}</label>
+        <select class="ds-input" id="budget" name="budget" required={must.budget} aria-describedby="budget-error">
+          <option value="">{must.budget ? "Choose one" : "Choose one (optional)"}</option>
           {budgetOptions.map((b) => <option>{b}</option>)}
         </select>
+        <p class="ds-error" id="budget-error" data-error-for="budget" hidden></p>
       </div>
       <div class="ds-field">
-        <label class="ds-label" for="timing">When would you like to start?</label>
-        <select class="ds-input" id="timing" name="timing">
-          <option value="">Choose one (optional)</option>
+        <label class="ds-label" for="timing">When would you like to start? {must.timing && <span aria-hidden="true">*</span>}</label>
+        <select class="ds-input" id="timing" name="timing" required={must.timing} aria-describedby="timing-error">
+          <option value="">{must.timing ? "Choose one" : "Choose one (optional)"}</option>
           {timingOptions.map((t) => <option>{t}</option>)}
         </select>
+        <p class="ds-error" id="timing-error" data-error-for="timing" hidden></p>
       </div>
     </div>
 
     <div class="ds-field">
-      <label class="ds-label" for="suburb">Suburb</label>
-      <input class="ds-input" id="suburb" name="suburb" autocomplete="address-level2" enterkeyhint="next" />
+      <label class="ds-label" for="suburb">Suburb {must.suburb && <span aria-hidden="true">*</span>}</label>
+      <input class="ds-input" id="suburb" name="suburb" autocomplete="address-level2" enterkeyhint="next" required={must.suburb} aria-describedby="suburb-error" />
+      <p class="ds-error" id="suburb-error" data-error-for="suburb" hidden></p>
     </div>
 
     <div class="form-row">
@@ -79,9 +84,9 @@ const estimates = Object.fromEntries(Object.entries(ranges).map(([value, range])
     </div>
 
     <div class="ds-field">
-      <label class="ds-label" for="phone">Phone</label>
-      <input class="ds-input" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="phone-hint phone-error" />
-      <p class="ds-hint" id="phone-hint">Optional. Handy if you would rather we call.</p>
+      <label class="ds-label" for="phone">Phone {must.phone && <span aria-hidden="true">*</span>}</label>
+      <input class="ds-input" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required={must.phone} aria-describedby={must.phone ? "phone-error" : "phone-hint phone-error"} />
+      {!must.phone && <p class="ds-hint" id="phone-hint">Optional. Handy if you would rather we call.</p>}
       <p class="ds-error" id="phone-error" data-error-for="phone" hidden></p>
     </div>
 

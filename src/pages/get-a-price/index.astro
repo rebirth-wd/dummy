@@ -1,10 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
+import EnquiryAside from "../../components/EnquiryAside.astro";
 import EnquiryForm from "../../components/EnquiryForm.astro";
-import Icon from "../../components/Icon.astro";
 import { pages } from "../../content/pages";
 import { breadcrumbs } from "../../lib/schema";
-import { site } from "../../site.config";
 const p = pages.getAPrice;
 ---
 
@@ -17,16 +16,7 @@ const p = pages.getAPrice;
     </header>
     <div class="split">
       <EnquiryForm />
-      <aside class="ds-card aside-card" aria-labelledby="talk">
-        <h2 id="talk">{p.aside.heading}</h2>
-        <p>{p.aside.text}</p>
-        <a class="ds-button ds-button--accent" href={`tel:${site.phone.tel}`}><Icon name="phone" size={18} /> {site.phone.display}</a>
-        <ul class="check-list">
-          <li><Icon name="mail" size={18} /> <a href={`mailto:${site.email}`}>{site.email}</a></li>
-          <li><Icon name="pin" size={18} /> {site.address.street}, {site.address.locality} {site.address.region}</li>
-          {site.hours.map((h) => <li><Icon name="clock" size={18} /> {h.label}</li>)}
-        </ul>
-      </aside>
+      <EnquiryAside />
     </div>
   </div>
 </Base>
