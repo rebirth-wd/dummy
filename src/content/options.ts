@@ -32,4 +32,10 @@ export const enquiryOptions = {
   ] as ReadonlyArray<{ value: string; label: string; sumOf?: readonly string[]; quickLabel?: string }>,
   budgets: ["Under $30k", "$30k to $50k", "$50k to $80k", "$80k to $120k", "Over $120k", "Not sure yet"] as readonly string[],
   timings: ["As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Just planning"] as readonly string[],
+  /**
+   * Questions a customer must answer: any of "budget", "timing", "suburb", "phone" (project, name, email and
+   * consent always are). A form that asks real questions puts off people who are only selling to the business.
+   * Tick the same ones under Settings in the Pulse dashboard.
+   */
+  required: ["budget", "timing"] as ReadonlyArray<"budget" | "timing" | "suburb" | "phone">,
 };

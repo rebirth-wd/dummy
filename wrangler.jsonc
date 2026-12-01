@@ -3,6 +3,9 @@
   // Clone-and-swap file 4 of 4: Worker name and routes per client.
   "name": "pulse-site",
   "compatibility_date": "2026-11-20",
+  // /api/contact posts the enquiry to the Pulse API, another Worker. Without this flag Cloudflare refuses a
+  // Worker's fetch to a Worker on the same workers.dev address (error 1042) and every enquiry would be emailed.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   // D8/D13: Workers static assets serve the Astro build. The Worker only runs for /api/* (D6 fallback form).
   "main": "worker/index.ts",
   "assets": {

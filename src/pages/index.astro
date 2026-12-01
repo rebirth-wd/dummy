@@ -7,7 +7,8 @@ import ServiceCard from "../components/ServiceCard.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import Testimonial from "../components/Testimonial.astro";
 import FaqList from "../components/FaqList.astro";
-import CtaBand from "../components/CtaBand.astro";
+import EnquiryAside from "../components/EnquiryAside.astro";
+import EnquiryForm from "../components/EnquiryForm.astro";
 import Icon from "../components/Icon.astro";
 import { pages } from "../content/pages";
 import { enquiryOptions } from "../content/options";
@@ -102,5 +103,11 @@ const quick = [
     </div>
   </section>
 
-  <CtaBand />
+  <section class="ds-section ds-container" aria-labelledby="enquiry-title">
+    <SectionHead eyebrow={p.enquiry.eyebrow} heading={p.enquiry.heading} lead={p.enquiry.lead} id="enquiry-title" />
+    <div class="split">
+      <EnquiryForm />
+      <EnquiryAside />
+    </div>
+  </section>
 </Base>

@@ -1,6 +1,7 @@
 /**
- * Fallback enquiry form fields (D6). Shared by the form page and the /api/contact Worker so both validate
- * the same way. The Pulse widget (Phase 5) replaces the form when a site key is set.
+ * The site's own enquiry form (D6, pulse-app D63): what a visitor gets without JavaScript or when Pulse cannot be
+ * reached. Shared by the form and the /api/contact Worker so both validate the same way. With a site key set,
+ * the Pulse widget takes the form's place and the Worker posts what this form collects into Pulse.
  */
 import { enquiryOptions } from "../content/options";
 
@@ -8,6 +9,9 @@ import { enquiryOptions } from "../content/options";
 export const projectOptions = enquiryOptions.projects;
 export const budgetOptions = enquiryOptions.budgets;
 export const timingOptions = enquiryOptions.timings;
+/** Whether a customer must answer this question (options.ts `required`). A list with no choices cannot be asked. */
+export const isRequired = (field: "budget" | "timing" | "suburb" | "phone") =>
+  enquiryOptions.required.includes(field) && (field === "budget" ? budgetOptions.length > 0 : field === "timing" ? timingOptions.length > 0 : true);
 
 export interface Enquiry {
   project: string;
@@ -43,11 +47,13 @@ export function validateEnquiry(raw: Record<string, unknown>): { ok: true; data:
   };
   const errors: FieldErrors = {};
   if (!projectOptions.some((o) => o.value === data.project)) errors.project = "Choose the type of project.";
-  if (data.budget && !budgetOptions.includes(data.budget)) errors.budget = "Choose a budget from the list.";
-  if (data.timing && !timingOptions.includes(data.timing)) errors.timing = "Choose a timeframe from the list.";
+  if (data.budget ? !budgetOptions.includes(data.budget) : isRequired("budget")) errors.budget = data.budget ? "Choose a budget from the list." : "Choose a budget.";
+  if (data.timing ? !timingOptions.includes(data.timing) : isRequired("timing")) errors.timing = data.timing ? "Choose a timeframe from the list." : "Choose when you would like to start.";
+  if (!data.suburb && isRequired("suburb")) errors.suburb = "Enter the suburb.";
   if (!data.name) errors.name = "Enter your name.";
   if (!EMAIL.test(data.email)) errors.email = "Enter an email address like name@example.com.";
-  if (data.phone && !/^[+\d][\d\s()-]{7,}$/.test(data.phone)) errors.phone = "Enter a phone number, or leave it blank.";
+  if (!data.phone && isRequired("phone")) errors.phone = "Enter a phone number.";
+  else if (data.phone && !/^[+\d][\d\s()-]{7,}$/.test(data.phone)) errors.phone = isRequired("phone") ? "Enter a phone number like 0400 000 000." : "Enter a phone number, or leave it blank.";
   if (!data.consent) errors.consent = "Tick the box so we can use your details to reply.";
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data };
 }

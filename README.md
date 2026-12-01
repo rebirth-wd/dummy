@@ -2,7 +2,7 @@
 
 The demo website for Calder + Vale, a fictional kitchen and bathroom renovator in Brisbane. It does two jobs:
 
-1. It is the sales demo for Rebirth Pulse (the enquiry form on "Get a price" is the Pulse widget).
+1. It is the sales demo for Rebirth Pulse. The enquiry form on the home page and on "Get a price" is the Pulse widget; there is no separate contact form (pulse-app D63). People selling to the business get their own door on the form and are kept out of the leads.
 2. It is the template every client website starts from.
 
 Built with Astro (plain web pages, no server), hosted free on Cloudflare Workers. Rules for people and AI threads working in this repo are in [CLAUDE.md](./CLAUDE.md). Approved decisions are in pulse-app's DECISIONS.md.

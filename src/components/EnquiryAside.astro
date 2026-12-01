@@ -1,0 +1,18 @@
+---
+/** Beside the enquiry form on the home page and on Get a price: how to reach the business without the form. */
+import Icon from "./Icon.astro";
+import { pages } from "../content/pages";
+import { site } from "../site.config";
+const a = pages.getAPrice.aside;
+---
+
+<aside class="ds-card aside-card" aria-labelledby="talk">
+  <h2 id="talk">{a.heading}</h2>
+  <p>{a.text}</p>
+  <a class="ds-button ds-button--accent" href={`tel:${site.phone.tel}`}><Icon name="phone" size={18} /> {site.phone.display}</a>
+  <ul class="check-list">
+    <li><Icon name="mail" size={18} /> <a href={`mailto:${site.email}`}>{site.email}</a></li>
+    <li><Icon name="pin" size={18} /> {site.address.street}, {site.address.locality} {site.address.region}</li>
+    {site.hours.map((h) => <li><Icon name="clock" size={18} /> {h.label}</li>)}
+  </ul>
+</aside>
