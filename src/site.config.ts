@@ -5,7 +5,7 @@
  */
 export const site = {
   /** Canonical origin, no trailing slash. Used for canonical URLs, sitemap, Open Graph and schema.org. */
-  url: "https://rebirth-dummy.alexharris0079.workers.dev",
+  url: "https://pulse-site.alexharris0079.workers.dev",
   businessName: "Calder + Vale",
   /** Brand mark: text before and after the accent character. */
   logo: { before: "calder", accent: "+", after: "vale" },
@@ -49,7 +49,7 @@ export const site = {
   /** Name Unsplash sees in photo-credit links (their API terms ask for it). Only used with Unsplash photos. */
   unsplashAppName: "rebirth_dummy",
   /** Pulse API origin the widget talks to. */
-  pulseApiBase: "https://rebirth-pulse-api.alexharris0079.workers.dev",
+  pulseApiBase: "https://pulse-app-api.alexharris0079.workers.dev",
   /** Where the no-JS fallback form posts (D6). */
   contactEndpoint: "/api/contact",
 } as const;
