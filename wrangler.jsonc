@@ -14,8 +14,9 @@
   },
   "workers_dev": true,
   "observability": { "enabled": true },
-  // Secrets (wrangler secret put): RESEND_API_KEY, CONTACT_TO. Until a domain is verified in Resend,
-  // CONTACT_FROM must stay onboarding@resend.dev and CONTACT_TO must be the Resend account's own address.
-  "vars": { "CONTACT_FROM": "Calder + Vale website <onboarding@resend.dev>" }
+  // Secrets (wrangler secret put): RESEND_API_KEY, CONTACT_TO. The demo sends from rebirthwebdesign.com.au, verified
+  // in the Resend account its key belongs to (pulse-app D59), so CONTACT_TO can be any inbox. A client site keeps
+  // onboarding@resend.dev (which only delivers to its Resend account's own address) until its own domain is verified.
+  "vars": { "CONTACT_FROM": "Calder + Vale website <no-reply@rebirthwebdesign.com.au>" }
   // "routes": [{ "pattern": "www.example.com.au", "custom_domain": true }]
 }
