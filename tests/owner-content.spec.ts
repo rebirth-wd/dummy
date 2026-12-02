@@ -1,5 +1,5 @@
 /**
- * The pages an owner's content creates (pulse-app D72): the blog and the gallery. They exist only once the owner
+ * The pages an owner's content creates (pulse-app D73): the blog and the gallery. They exist only once the owner
  * has published something in Pulse, so the site is built a second time with tests/fixtures/pulse-data.json and
  * served on its own port (playwright.config.ts). What to expect is read from that file through the site's own
  * readers, never typed here.

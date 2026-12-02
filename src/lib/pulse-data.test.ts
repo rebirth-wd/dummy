@@ -52,7 +52,7 @@ describe("what the owner changed in Pulse", () => {
   });
 });
 
-describe("blog posts and gallery photos from Pulse (pulse-app D72)", () => {
+describe("blog posts and gallery photos from Pulse (pulse-app D73)", () => {
   const body = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Hello <b> there, this is the post." }] }] };
   const post = (values: Record<string, unknown>, publishedAt: string | null = "2026-11-20T02:00:00.000Z") => ({ values, publishedAt });
   it("has none in the committed data, so a local build has no blog or gallery", async () => {

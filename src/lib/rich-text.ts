@@ -1,5 +1,5 @@
 /**
- * Writes rich text from Pulse (a blog post's body, pulse-app D72) as HTML. Pulse stores it as a tree of plain
+ * Writes rich text from Pulse (a blog post's body, pulse-app D73) as HTML. Pulse stores it as a tree of plain
  * parts, never as HTML, and this turns only the parts it knows into tags, with every character of the owner's
  * text escaped. Anything else in the tree is left out, so a post can never put markup or script on a page.
  * The same rules as `richTextToHtml` in @rebirth-wd/shared; kept here until the site takes that package.

@@ -130,7 +130,7 @@ export interface PulsePost {
 }
 
 /**
- * The owner's blog posts (pulse-app D72), newest first as Pulse sends them. A post with no title or no words is
+ * The owner's blog posts (pulse-app D73), newest first as Pulse sends them. A post with no title or no words is
  * left out. Two posts with the same address get "-2", "-3": Pulse does not check that addresses are unique.
  */
 export function pulsePosts(d: PulseData = pulseData): PulsePost[] {
@@ -157,7 +157,7 @@ export interface PulseGalleryPhoto {
   before: PulseImage | null;
 }
 
-/** The owner's gallery (pulse-app D72), in their order. An entry with no photo is left out. */
+/** The owner's gallery (pulse-app D73), in their order. An entry with no photo is left out. */
 export function pulseGallery(d: PulseData = pulseData): PulseGalleryPhoto[] {
   const out: PulseGalleryPhoto[] = [];
   for (const e of d.collections?.gallery ?? []) {
