@@ -2,6 +2,9 @@
 import type { CollectionEntry } from "astro:content";
 import Photo from "./Photo.astro";
 import { priceRange } from "../lib/format";
+import { pages } from "../content/pages";
+import { projectOptions } from "../lib/enquiry";
+import { quotePath } from "../lib/nav";
 interface Props {
   service: CollectionEntry<"services">;
   headingLevel?: 2 | 3;
@@ -9,6 +12,8 @@ interface Props {
 const { service, headingLevel = 3 } = Astro.props;
 const H = `h${headingLevel}` as "h2" | "h3";
 const d = service.data;
+// Opens the enquiry window with this service already chosen, when the form offers it as a project.
+const preset = projectOptions.some((o) => o.value === d.category) ? d.category : undefined;
 ---
 
 <article class="ds-media-card">
@@ -17,5 +22,10 @@ const d = service.data;
     <H class="ds-media-card__title"><a href={`/services/${service.id}/`}>{d.title}</a></H>
     <p class="ds-media-card__meta">Typically {priceRange(d.priceFrom, d.priceTo)} · {d.duration}</p>
     <p>{d.summary}</p>
+    <p class="card-cta">
+      <a class="link-arrow" href={preset ? `${quotePath}?project=${preset}` : quotePath} data-pulse-open="quote" data-pulse-project={preset}>
+        {pages.cta.primary} <span class="ds-visually-hidden">({d.title})</span>
+      </a>
+    </p>
   </div>
 </article>

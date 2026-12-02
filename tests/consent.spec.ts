@@ -28,7 +28,7 @@ test("with the banner setting off, the page has no banner and never asks Pulse a
   test.skip(bannerOn, "site.pulseConsentBanner is on for this site");
   const asked: string[] = [];
   page.on("request", (r) => r.url().includes("/v1/consent") && asked.push(r.url()));
-  for (const path of ["/", "/get-a-price/"]) {
+  for (const path of ["/", "/get-a-quote/"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     await expect(banner(page)).toHaveCount(0);

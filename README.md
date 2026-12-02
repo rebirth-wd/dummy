@@ -2,7 +2,7 @@
 
 The demo website for Calder + Vale, a fictional kitchen and bathroom renovator in Brisbane. It does two jobs:
 
-1. It is the sales demo for Rebirth Pulse. The enquiry form on the home page and on "Get a price" is the Pulse widget; there is no separate contact form (pulse-app D63). People selling to the business get their own door on the form and are kept out of the leads.
+1. It is the sales demo for Rebirth Pulse. The enquiry form on the home page and on "Get a quote" is the Pulse widget; there is no separate contact form (pulse-app D63). People selling to the business get their own door on the form and are kept out of the leads.
 2. It is the template every client website starts from.
 
 Built with Astro (plain web pages, no server), hosted free on Cloudflare Workers. Rules for people and AI threads working in this repo are in [CLAUDE.md](./CLAUDE.md). Approved decisions are in pulse-app's DECISIONS.md.
@@ -24,6 +24,7 @@ A client site is a copy of this repo with the content swapped. No page, componen
    | `pages.ts` | Headings and paragraphs for each page. Keep words in `{braces}` as they are. |
    | `services/*.md` | One file per service: price range, time, what is included. The file name is the web address. |
    | `projects/*.md` | One file per past job. |
+   | `products.ts` | The supply-only price list: things sold at a fixed price for the customer to install. Leave the list empty and the supply-only page, its menu link and the "two ways" choice all disappear. |
    | `faqs.yaml`, `testimonials.yaml`, `team.yaml`, `suburbs.yaml` | Lists. |
    | `photos.yaml` | The photo library. Put the client's own photos in `src/assets/photos/` and list them with `file:`. |
    | `legal/privacy.md` | Privacy policy (needs Alex: legal review per client). |

@@ -1,0 +1,75 @@
+---
+/**
+ * The supply-only price list (pulse-app D66): things a customer buys at a fixed price and fits themselves.
+ * Products and prices are content (src/content/products.ts); the page's address is pages.supply.slug.
+ * A business with no products has no such page: getStaticPaths returns nothing.
+ * "Order this" opens the enquiry window with the item chosen. Its link is this page's own order form with the
+ * item picked, which is what a visitor gets without JavaScript or when Pulse cannot be reached.
+ */
+import Base from "../layouts/Base.astro";
+import EnquiryAside from "../components/EnquiryAside.astro";
+import EnquiryForm from "../components/EnquiryForm.astro";
+import Icon from "../components/Icon.astro";
+import SectionHead from "../components/SectionHead.astro";
+import { pages } from "../content/pages";
+import { products } from "../content/products";
+import { dollars } from "../lib/enquiry";
+import { quotePath, supplyPath } from "../lib/nav";
+import { breadcrumbs } from "../lib/schema";
+
+export function getStaticPaths() {
+  return products.length ? [{ params: { supply: pages.supply.slug } }] : [];
+}
+const p = pages.supply;
+const here = supplyPath!;
+---
+
+<Base title={p.title} description={p.description} schema={[breadcrumbs([[p.navLabel, here]])]}>
+  <div class="ds-container">
+    <header class="page-head">
+      <span class="ds-eyebrow">{p.eyebrow}</span>
+      <h1>{p.heading}</h1>
+      <p class="ds-lead">{p.lead}</p>
+    </header>
+    <ul class="price-list">
+      {
+        products.map((item) => (
+          <li class="ds-card price-card" id={item.id}>
+            <h2>{item.name}</h2>
+            <p class="price-card__price">
+              {dollars(item.price)} <span class="ds-hint">inc GST</span>
+            </p>
+            <p>{item.summary}</p>
+            <h3 class="ds-visually-hidden">{p.includes}</h3>
+            <ul class="check-list">
+              {item.includes.map((line) => (
+                <li>
+                  <Icon name="check" size={18} /> {line}
+                </li>
+              ))}
+            </ul>
+            <a class="ds-button" href={`${here}?item=${item.id}#order`} data-pulse-open="supply" data-pulse-item={item.id}>
+              {p.order} <span class="ds-visually-hidden">({item.name})</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="ds-hint price-note">{p.note}</p>
+  </div>
+
+  <section class="ds-section ds-container" aria-labelledby="order-title" id="order">
+    <SectionHead heading={p.form.heading} lead={p.form.lead} id="order-title" />
+    <div class="split">
+      <EnquiryForm path="supply" />
+      <div class="aside-stack">
+        <aside class="ds-card aside-card" aria-labelledby="fitted">
+          <h2 id="fitted">{p.quote.heading}</h2>
+          <p>{p.quote.text}</p>
+          <a class="ds-button ds-button--soft" href={quotePath} data-pulse-open="quote">{p.quote.cta}</a>
+        </aside>
+        <EnquiryAside />
+      </div>
+    </div>
+  </section>
+</Base>
