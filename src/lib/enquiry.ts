@@ -5,17 +5,24 @@
  */
 import { enquiryOptions } from "../content/options";
 import { products } from "../content/products";
+import { pulseForm } from "./pulse-data";
 
 /** The choices are content (src/content/options.ts). */
 export const projectOptions = enquiryOptions.projects;
 export const budgetOptions = enquiryOptions.budgets;
 export const timingOptions = enquiryOptions.timings;
-/** Whether a customer must answer this question (options.ts `required`). A list with no choices cannot be asked. */
+/**
+ * What the business set in the Pulse dashboard, as this build read it (pulse-app D71): the deploy fetches it, so the
+ * plain form asks what the Pulse form asks. Without it (local build, tests, no site key) options.ts applies.
+ */
+const fromPulse = pulseForm();
+const requiredFields: ReadonlyArray<"budget" | "timing" | "suburb" | "phone"> = fromPulse?.required ?? enquiryOptions.required;
+/** Whether a customer must answer this question (Pulse's Settings, or options.ts `required`). A list with no choices cannot be asked. */
 export const isRequired = (field: "budget" | "timing" | "suburb" | "phone") =>
-  enquiryOptions.required.includes(field) && (field === "budget" ? budgetOptions.length > 0 : field === "timing" ? timingOptions.length > 0 : true);
+  requiredFields.includes(field) && (field === "budget" ? budgetOptions.length > 0 : field === "timing" ? timingOptions.length > 0 : true);
 
-/** The business's own questions (options.ts `questions`, pulse-app D69). */
-export const questionOptions = enquiryOptions.questions;
+/** The business's own questions (pulse-app D69): Pulse's when the build read them, otherwise options.ts `questions`. */
+export const questionOptions: ReadonlyArray<{ id: string; label: string; options: readonly string[]; required?: boolean; projects?: readonly string[] }> = fromPulse?.questions ?? enquiryOptions.questions;
 /** A question's field name in the plain form. */
 export const questionField = (id: string) => `q_${id}`;
 /** Whether a question is asked about this project. */
