@@ -32,7 +32,7 @@ A client site is a copy of this repo with the content swapped. No page, componen
 6. **Brand:** `src/styles/tokens.css` (colours and fonts) and the logo in `src/site.config.ts`.
 7. **Check it:** `npm test` then `npm run build && npm run preview -- --ignore-lock` in one terminal and `npm run lighthouse` in another. The build stops with a plain message if content uses a value that is not in `options.ts`, or a photo that is not in `photos.yaml`.
 8. **Go live (needs Alex):** add the repository secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `RESEND_API_KEY` and `CONTACT_TO`, then put the client's domain in `wrangler.jsonc` under `routes`. Every merge to `main` deploys.
-9. **Connect Pulse:** create the business in Pulse, then put its site key in `pulseSiteKey` in `src/site.config.ts`. Set `pulseConsentBanner` to `true` only if the privacy banner is switched on for that business in the operator console.
+9. **Connect Pulse:** create the business in Pulse, then put its site key in `pulseSiteKey` in `src/site.config.ts`. Set `pulseConsentBanner` to `true` only if the privacy banner is switched on for that business in the operator console. Then list what the owner may edit in the dashboard in `src/content/pulse.config.ts` (lists such as FAQs, single values such as a banner line, and which Pulse tools the site uses); the next deploy tells Pulse, and what the owner publishes reaches the site within about three hours.
 
 Until step 9 the site's own form emails enquiries straight to the business, so a site can go live before Pulse is connected.
 

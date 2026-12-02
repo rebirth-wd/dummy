@@ -13,6 +13,7 @@ import ogDefault from "../assets/photos/og-default.png";
 import { site } from "../site.config";
 import { themes } from "@rebirth-wd/design-system";
 import { graph, localBusiness } from "../lib/schema";
+import { bannerText } from "../lib/pulse-data";
 
 interface Props {
   title: string;
@@ -29,6 +30,8 @@ const fullTitle = Astro.url.pathname === "/" ? `${site.businessName} | ${title}`
 const canonical = new URL(Astro.url.pathname, site.url).toString();
 const og = image ?? (await getImage({ src: ogDefault, format: "png", width: 1200 })).src;
 const ogUrl = new URL(og, site.url).toString();
+// A line the owner sets in the Pulse dashboard (pulse-app D67). Plain text; empty means no banner.
+const banner = bannerText();
 const ld = graph([await localBusiness(ogUrl), ...schema]);
 
 // Preload the two self-hosted variable fonts (latin subset) so text renders in brand type first paint.
@@ -63,6 +66,7 @@ const fonts = Object.values(import.meta.glob<string>("../styles/fonts/*.woff2", 
   </head>
   <body class="ds-root ds-has-dock">
     <a class="ds-skip-link" href="#main">Skip to content</a>
+    {banner && <p class="site-banner" data-site-banner>{banner}</p>}
     <Nav />
     <main id="main" tabindex="-1">
       <slot />
