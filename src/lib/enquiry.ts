@@ -14,6 +14,13 @@ export const timingOptions = enquiryOptions.timings;
 export const isRequired = (field: "budget" | "timing" | "suburb" | "phone") =>
   enquiryOptions.required.includes(field) && (field === "budget" ? budgetOptions.length > 0 : field === "timing" ? timingOptions.length > 0 : true);
 
+/** The business's own questions (options.ts `questions`, pulse-app D69). */
+export const questionOptions = enquiryOptions.questions;
+/** A question's field name in the plain form. */
+export const questionField = (id: string) => `q_${id}`;
+/** Whether a question is asked about this project. */
+export const asksQuestion = (q: (typeof questionOptions)[number], project: string) => !q.projects?.length || q.projects.includes(project);
+
 /** $6,900 */
 export const dollars = (n: number) => "$" + n.toLocaleString("en-AU");
 /** The price list as the Pulse form takes it (`items` on <pulse-enquiry>): what a lead records for an order. */
@@ -35,9 +42,12 @@ export interface Enquiry {
   message: string;
   consent: boolean;
   page: string;
+  /** Answers to the business's own questions, by question id (pulse-app D69). */
+  answers: Record<string, string>;
 }
 
-export type FieldErrors = Partial<Record<keyof Enquiry, string>>;
+/** By field name: an Enquiry field, or `q_<id>` for one of the business's own questions. */
+export type FieldErrors = Partial<Record<string, string>>;
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -58,6 +68,7 @@ export function validateEnquiry(raw: Record<string, unknown>): { ok: true; data:
     message: str(raw.message, 3000),
     consent: raw.consent === "yes" || raw.consent === "on" || raw.consent === true,
     page: str(raw.page, 200),
+    answers: {},
   };
   const errors: FieldErrors = {};
   if (supply) {
@@ -68,6 +79,13 @@ export function validateEnquiry(raw: Record<string, unknown>): { ok: true; data:
     if (!projectOptions.some((o) => o.value === data.project)) errors.project = "Choose the type of project.";
     if (data.budget ? !budgetOptions.includes(data.budget) : isRequired("budget")) errors.budget = data.budget ? "Choose a budget from the list." : "Choose a budget.";
     if (data.timing ? !timingOptions.includes(data.timing) : isRequired("timing")) errors.timing = data.timing ? "Choose a timeframe from the list." : "Choose when you would like to start.";
+    // The business's own questions: only those asked about this project, and only answers on their lists.
+    for (const q of questionOptions.filter((q) => asksQuestion(q, data.project))) {
+      const answer = str(raw[questionField(q.id)], 60);
+      if (answer && q.options.includes(answer)) data.answers[q.id] = answer;
+      else if (answer) errors[questionField(q.id)] = "Choose an answer from the list.";
+      else if (q.required) errors[questionField(q.id)] = "Choose an answer.";
+    }
   }
   if (!data.suburb && isRequired("suburb")) errors.suburb = "Enter the suburb.";
   if (!data.name) errors.name = "Enter your name.";

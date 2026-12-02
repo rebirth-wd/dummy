@@ -167,6 +167,35 @@ for (const path of ["/", quotePath, ...(supplyPath ? [supplyPath] : [])]) {
   });
 }
 
+test("the Pulse form asks the business's own questions after the project and sends the answers (pulse-app D69)", async ({ page }) => {
+  const own = enquiryOptions.questions.filter((q) => !q.projects?.length || q.projects.includes(first!.value));
+  test.skip(own.length === 0, "this client added no questions of its own for its first project (options.ts `questions`)");
+  const sent = await mockPulse(page);
+  // The dashboard holds the same questions as options.ts; the first as buttons, the rest as drop-downs.
+  const questions = enquiryOptions.questions.map((q, i) => ({ id: q.id, label: q.label, type: i === 0 ? "buttons" : "dropdown", options: [...q.options], required: !!q.required, projects: q.projects ? [...q.projects] : undefined }));
+  await page.route(`${PULSE_API}/v1/widget/config?key=${site.pulseSiteKey}`, (r) => r.fulfill({ json: { ...config, form: { ...config.form, questions } }, headers: { "access-control-allow-origin": "*" } }));
+  await page.goto(quotePath);
+  await ui(page).getByRole("button", { name: first!.label, exact: true }).click();
+  const answers: Record<string, string> = {};
+  for (const q of own) {
+    await expect(ui(page).getByRole("heading", { level: 2 })).toHaveText(q.label);
+    await axe(page);
+    const answer = q.options[0]!;
+    if (questions.find((x) => x.id === q.id)!.type === "buttons") await ui(page).getByRole("button", { name: answer, exact: true }).click();
+    else {
+      await ui(page).getByLabel("Choose one").selectOption(answer);
+      await ui(page).getByRole("button", { name: "Next" }).click();
+    }
+    answers[q.id] = answer;
+  }
+  await ui(page).getByRole("button", { name: timing, exact: true }).click();
+  await ui(page).getByLabel("Suburb").press("Enter");
+  await fillContact(ui(page));
+  await ui(page).getByRole("button", { name: "Send my enquiry" }).click();
+  await expect(ui(page).getByRole("heading", { level: 2 })).toHaveText("Thanks, we have your enquiry");
+  expect(sent[0]).toMatchObject({ project: first!.value, answers });
+});
+
 test.describe("the enquiry window (pulse-app D66)", () => {
   test("the Get a quote button opens the guided form over the page, by keyboard, and Esc gives the page back", async ({ page, isMobile }) => {
     const sent = await mockPulse(page);

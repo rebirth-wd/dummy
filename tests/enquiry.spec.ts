@@ -18,7 +18,11 @@ async function answerCompulsory(page: Page) {
   if (required.includes("timing")) await page.getByLabel("When would you like to start?").selectOption(enquiryOptions.timings[0]!);
   if (required.includes("suburb")) await page.locator("#suburb").fill("Sampleton");
   if (required.includes("phone")) await page.getByLabel("Phone").fill("0400 000 000");
+  // The business's own questions that every project must answer (options.ts `questions`, pulse-app D69).
+  for (const q of questions.filter((q) => q.required && !q.projects?.length)) await page.locator(`#q_${q.id}`).selectOption(q.options[0]!);
 }
+/** The business's own questions the plain form asks (pulse-app D69). */
+const questions = enquiryOptions.questions;
 /** Both pages carry the one enquiry form. There is no other contact form on the site. */
 const FORM_PAGES = ["/", quotePath];
 const thanks = new RegExp(`${rx(thanksPath)}$`);
@@ -112,6 +116,32 @@ for (const path of [...FORM_PAGES, ...(supplyPath ? [supplyPath] : [])]) {
     for (const field of asked) await expect(page.locator(`#${field}`)).toHaveAttribute("required", "");
   });
 }
+
+test("the form asks the business's own questions, each a choice from its list, and sends the answer", async ({ page }) => {
+  test.skip(questions.length === 0, "this client added no questions of its own (options.ts `questions`)");
+  let body = "";
+  await page.route("**/api/contact", async (route) => {
+    body = route.request().postData() ?? "";
+    await route.fulfill({ json: { ok: true, redirect: thanksPath } });
+  });
+  await page.goto(quotePath);
+  for (const q of questions) {
+    const select = page.getByLabel(q.label);
+    await expect(select).toHaveJSProperty("tagName", "SELECT");
+    await expect(select.locator("option:not([value=''])")).toHaveText([...q.options]);
+  }
+  // One the chosen project is asked about: its answer goes with the enquiry under the question's own name.
+  const q = questions.find((x) => !x.projects?.length || x.projects.includes(option.value));
+  await choose(page, option.label);
+  await answerCompulsory(page);
+  if (q) await page.locator(`#q_${q.id}`).selectOption(q.options.at(-1)!);
+  await page.getByLabel("Your name *").fill("Sam Test");
+  await page.getByLabel("Email *").fill("sam@example.com");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: copy.submit }).click();
+  await expect(page).toHaveURL(thanks);
+  if (q) expect(body).toContain(`name="q_${q.id}"\r\n\r\n${q.options.at(-1)}`);
+});
 
 test("a compulsory question left empty is refused in the browser and nothing is sent", async ({ page }) => {
   test.skip(required.length === 0, "this client made no extra question compulsory");

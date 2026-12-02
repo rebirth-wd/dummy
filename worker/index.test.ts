@@ -12,7 +12,11 @@ const timing = enquiryOptions.timings[0]!;
 // PULSE_SITE_KEY "" = a site that does not use Pulse: the form is emailed, as it was before Pulse existed.
 const env: Env = { ASSETS: { fetch: async () => new Response("asset") }, RESEND_API_KEY: "re_test", CONTACT_TO: "owner@example.com", PULSE_SITE_KEY: "" };
 // Every question answered, so the tests pass whichever ones this client made compulsory (options.ts `required`).
-const valid = { project: project.value, name: "Pat Lee", email: "pat@example.com", phone: "0400 000 000", consent: "yes", suburb: "Sampleton", budget, timing };
+/** The business's own questions asked about that project (pulse-app D69), and a first answer to each compulsory one. */
+const questions = enquiryOptions.questions.filter((q) => !q.projects?.length || q.projects.includes(project.value));
+const mustAnswer = Object.fromEntries(questions.filter((q) => q.required).map((q) => [`q_${q.id}`, q.options[0]!]));
+const mustAnswers = Object.fromEntries(questions.filter((q) => q.required).map((q) => [q.id, q.options[0]!]));
+const valid = { project: project.value, name: "Pat Lee", email: "pat@example.com", phone: "0400 000 000", consent: "yes", suburb: "Sampleton", budget, timing, ...mustAnswer };
 
 const post = (fields: Record<string, string>, headers: Record<string, string> = {}) => {
   const body = new FormData();
@@ -49,7 +53,9 @@ describe("POST /api/contact", () => {
     const res = await handleContact(post({ project: "boat", email: "nope" }, { accept: "application/json" }), env, f);
     expect(res.status).toBe(422);
     const body = (await res.json()) as { errors: Record<string, string> };
-    expect(Object.keys(body.errors).sort()).toEqual(["consent", "email", "name", "project", ...enquiryOptions.required].sort());
+    // With no project chosen only the questions asked about every project can be missing.
+    const always = enquiryOptions.questions.filter((q) => q.required && !q.projects?.length).map((q) => `q_${q.id}`);
+    expect(Object.keys(body.errors).sort()).toEqual(["consent", "email", "name", "project", ...enquiryOptions.required, ...always].sort());
     expect(f).not.toHaveBeenCalled();
   });
 
@@ -125,6 +131,8 @@ describe("POST /api/contact on a site that uses Pulse", () => {
       // Left out entirely for a client that does not ask for a budget.
       budget: budget || undefined,
       timing,
+      // Only for a client with a compulsory question of its own.
+      ...(Object.keys(mustAnswers).length ? { answers: mustAnswers } : {}),
       suburb: "Sampleton",
       name: "Pat Lee",
       email: "pat@example.com",
@@ -163,7 +171,7 @@ describe("POST /api/contact on a site that uses Pulse", () => {
 
   it("a site with no Pulse key does not call Pulse", async () => {
     const f = fetcher(() => new Response(null, { status: 201 }));
-    expect(await sendToPulse({ kind: "quote", item: "", project: project.value, budget, timing, suburb: "", name: "Pat", email: "pat@example.com", phone: "", message: "", consent: true, page: "/" }, "https://site.test", { PULSE_SITE_KEY: "" }, f as unknown as typeof fetch)).toBe("unavailable");
+    expect(await sendToPulse({ kind: "quote", item: "", project: project.value, budget, timing, suburb: "", name: "Pat", email: "pat@example.com", phone: "", message: "", consent: true, page: "/", answers: {} }, "https://site.test", { PULSE_SITE_KEY: "" }, f as unknown as typeof fetch)).toBe("unavailable");
     expect(f).not.toHaveBeenCalled();
   });
 });
@@ -213,10 +221,46 @@ describe.skipIf(products.length === 0)("POST /api/contact with a supply-only ord
   });
 });
 
+// The business's own questions (pulse-app D69): the plain form asks what the Pulse form asks.
+describe.skipIf(questions.length === 0)("POST /api/contact with the business's own questions", () => {
+  const q = questions[0]!;
+  const answer = q.options.at(-1)!;
+  const pulseEnv: Env = { ...env, PULSE_SITE_KEY: "pk_test_site_0001", PULSE_API_BASE: "https://pulse.test/" };
+
+  it("passes an answer from the list on to Pulse by question id", async () => {
+    const f = vi.fn(async () => Response.json({ id: "00000000-0000-4000-8000-000000000001", estimate: null }, { status: 201 }));
+    expect((await handleContact(post({ ...valid, [`q_${q.id}`]: answer }), pulseEnv, f as unknown as typeof fetch)).status).toBe(303);
+    const sent = JSON.parse(String((f.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(sent.answers).toEqual({ ...mustAnswers, [q.id]: answer });
+  });
+
+  it("puts the question and the answer in the email when Pulse is not used", async () => {
+    const f = okResend();
+    expect((await handleContact(post({ ...valid, [`q_${q.id}`]: answer }), env, f)).status).toBe(303);
+    const sent = JSON.parse(String((f.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(sent.text).toContain(`${q.label}: ${answer}`);
+  });
+
+  it("refuses an answer that is not on the list", async () => {
+    const f = okResend();
+    const res = await handleContact(post({ ...valid, [`q_${q.id}`]: "Anything I like" }, { accept: "application/json" }), env, f);
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { errors: Record<string, string> }).errors).toEqual({ [`q_${q.id}`]: "Choose an answer from the list." });
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("sends no answers field when none were given and none are compulsory", async () => {
+    const f = vi.fn(async () => Response.json({ id: "00000000-0000-4000-8000-000000000001", estimate: null }, { status: 201 }));
+    await handleContact(post(valid), pulseEnv, f as unknown as typeof fetch);
+    const sent = JSON.parse(String((f.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(sent.answers).toEqual(Object.keys(mustAnswers).length ? mustAnswers : undefined);
+  });
+});
+
 describe("buildEmail", () => {
   it("escapes HTML and strips newlines from the subject", () => {
     const e = buildEmail(
-      { kind: "quote", item: "", project: project.value, budget: "", timing: "", suburb: "A\nB", name: "<script>x</script>", email: "a@b.co", phone: "", message: "<b>hi</b>", consent: true, page: "/" },
+      { kind: "quote", item: "", project: project.value, budget: "", timing: "", suburb: "A\nB", name: "<script>x</script>", email: "a@b.co", phone: "", message: "<b>hi</b>", consent: true, page: "/", answers: {} },
       { CONTACT_TO: "t@example.com" },
     );
     expect(e.html).not.toContain("<script>");

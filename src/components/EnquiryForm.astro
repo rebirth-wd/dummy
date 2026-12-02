@@ -13,7 +13,7 @@ import { site } from "../site.config";
 import { pages } from "../content/pages";
 import { thanksPath } from "../lib/nav";
 import { products } from "../content/products";
-import { budgetOptions, dollars, isRequired, projectOptions, supplyItems, timingOptions } from "../lib/enquiry";
+import { budgetOptions, dollars, isRequired, projectOptions, questionField, questionOptions, supplyItems, timingOptions } from "../lib/enquiry";
 interface Props {
   path?: "quote" | "supply";
 }
@@ -64,6 +64,26 @@ const must = { budget: isRequired("budget"), timing: isRequired("timing"), subur
       <p class="ds-error" id="project-error" data-error-for="project" hidden></p>
     </fieldset>
       )
+    }
+
+    {
+      /* The business's own questions (pulse-app D69). One asked only about some projects cannot be made
+         compulsory here, where every project is on the same page: /api/contact checks it against the project. */
+      !supply &&
+        questionOptions.map((q) => {
+          const name = questionField(q.id);
+          const must = !!q.required && !q.projects?.length;
+          return (
+            <div class="ds-field">
+              <label class="ds-label" for={name}>{q.label} {must && <span aria-hidden="true">*</span>}</label>
+              <select class="ds-input" id={name} name={name} required={must} aria-describedby={`${name}-error`}>
+                <option value="">{must ? "Choose one" : "Choose one (optional)"}</option>
+                {q.options.map((o) => <option>{o}</option>)}
+              </select>
+              <p class="ds-error" id={`${name}-error`} data-error-for={name} hidden></p>
+            </div>
+          );
+        })
     }
 
     {

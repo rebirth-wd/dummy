@@ -42,4 +42,14 @@ export const enquiryOptions = {
    * Tick the same ones under Settings in the Pulse dashboard.
    */
   required: ["timing"] as ReadonlyArray<"budget" | "timing" | "suburb" | "phone">,
+  /**
+   * The business's own questions (pulse-app D69): each a choice from a list. They are set in the Pulse dashboard
+   * (Settings, "Your own questions"), which is what the form on the site asks. List the same ones here, with the
+   * same `id`, wording and answers, so the plain form (no JavaScript, or Pulse unreachable) asks them too.
+   * `projects`: asked only for those projects. Empty list = no extra questions.
+   */
+  questions: [
+    { id: "layout", label: "Is the layout changing?", options: ["Same layout, new everything", "Moving plumbing or walls", "Not sure yet"] },
+    { id: "home", label: "What kind of home is it?", options: ["House", "Townhouse", "Unit or apartment", "Queenslander", "New build", "Something else"] },
+  ] as ReadonlyArray<{ id: string; label: string; options: readonly string[]; required?: boolean; projects?: readonly string[] }>,
 };
