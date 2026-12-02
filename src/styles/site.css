@@ -14,6 +14,9 @@
     @view-transition { navigation: auto; }
   }
 
+  /* The owner's banner line (Pulse dashboard). */
+  .site-banner { margin: 0; padding: var(--ds-space-2) var(--ds-space-4); background: var(--ds-color-text); color: var(--ds-color-bg); font-size: var(--ds-text-n1); font-weight: 600; text-align: center; text-wrap: balance; }
+
   .page-head { display: grid; gap: var(--ds-space-4); padding-block: var(--ds-space-8) var(--ds-space-6); max-inline-size: 48rem; }
   .page-head > * { margin: 0; }
   .page-head h1 { font-size: var(--ds-text-4); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }

@@ -46,7 +46,7 @@ Playwright is pinned to `1.63.0` (with an `overrides` entry for `playwright-core
 ## Clone-and-swap template
 
 A new client site is a clone of this repo plus edits to these files only:
-1. `src/content/` : `options.ts` (the trade's lists: categories, optional styles, service-area groups, FAQ topics, enquiry-form choices), all copy (`pages.ts`, where `{braces}` are filled in by the page), services, projects, FAQs, suburbs, testimonials, team, legal, `photos.yaml` (image library) and `redirects.yaml` (old URL map, written to `dist/_redirects`).
+1. `src/content/` : `pulse.config.ts` (what the owner can edit in the Pulse dashboard, see "Pulse site config"), `options.ts` (the trade's lists: categories, optional styles, service-area groups, FAQ topics, enquiry-form choices), all copy (`pages.ts`, where `{braces}` are filled in by the page), services, projects, FAQs, suburbs, testimonials, team, legal, `photos.yaml` (image library) and `redirects.yaml` (old URL map, written to `dist/_redirects`).
 2. `src/styles/tokens.css`: brand overrides of design-system tokens and the `@font-face` rules (fonts in `src/styles/fonts/`, OFL licences beside them).
 3. `src/site.config.ts`: business name, ABN, phone, email, address, region (city, time zone), schema.org business type, socials, the **Pulse site key** (public, not a secret) and `pulseConsentBanner`.
 4. `wrangler.jsonc`: Worker name and routes.
@@ -58,6 +58,14 @@ If a client change needs edits outside these files, the template is missing a se
 - `pulseConsentBanner` is true only where the banner is switched on in Pulse: while true every visitor asks the Pulse API about it (and Lighthouse on localhost logs that call as a console error, which is the demo's 96 in best practices). The demo keeps it true so the banner can be shown from the operator console.
 - The demo's Worker is named `pulse-site`, after the repo (pulse-app D60), and lives at `https://pulse-site.alexharris0079.workers.dev`. Renaming a live Worker changes its address: its new address must also be in the site's allowed origins in Pulse, or the enquiry form is refused.
 - Client sites are separate copies for now. Sharing the template code between them (one repo, or a package) is deferred until client 2 or 3 (D55). The content-only rules above are D54.
+
+## Pulse site config (pulse-app D67)
+
+- `src/content/pulse.config.ts` is what this site tells Pulse about itself: `collections` (lists the owner edits, each with its fields), `slots` (single values such as a banner line) and `features` (the Pulse tools the site uses). The dashboard draws its screens from it. A new client site writes a new config, never new dashboard code.
+- The build publishes it at `/pulse.config.json` (`src/integrations/pulse-config.ts`; nothing is written without a site key). After each deploy the workflow asks Pulse to read it again (`scripts/fetch-pulse-data.mjs --announce`). Pulse fetches the file from the site itself, so there is no secret.
+- What the owner publishes comes back as a file: before building, the deploy workflow rewrites `src/content/pulse-data.json` from the public `GET <pulseApiBase>/v1/site-data`. The committed copy is empty: never edit it by hand. Every three hours the workflow compares the API with the live site's `/pulse-data.json` and redeploys only on a difference. If the API cannot be read, the deploy keeps what the live site shows. Pages never call Pulse.
+- Pages read it through `src/lib/pulse-data.ts` only. Wired so far: the `faqs` collection replaces `faqs.yaml` once the owner has published at least one question, and the `banner` slot shows a line above the header. To let the owner edit something else, add the field to the config and read it in that file; with nothing published the site's own content files are shown.
+- The config's types are not imported from `@rebirth-wd/shared` yet (the version with `defineSiteConfig` is not on npm); `configProblems()` catches the common mistakes at build, and Pulse checks the whole shape when it reads the file.
 
 ## V1 pages
 
@@ -72,12 +80,12 @@ Brief allows 5 to 7 pages. Built in Phase 4: Home, Services (kitchens and bathro
 
 ## Deploy
 
-- `.github/workflows/deploy.yml` runs `wrangler deploy` on every push to `main` and on manual "Run workflow" (use it after changing a secret) (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
+- `.github/workflows/deploy.yml` runs `wrangler deploy` on every push to `main`, on manual "Run workflow" (use it after changing a secret) and, only when the owner's Pulse content has changed, on its three-hourly check (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
 - Worker secrets `RESEND_API_KEY` and `CONTACT_TO` come from the GitHub secrets of the same names: the deploy workflow uploads them with `wrangler deploy --secrets-file`. Without them `/api/contact` returns 503 with a "please call us" page; the form still validates.
 
 ## Testing
 
-- `npm run test:unit`: vitest for `worker/` (the contact endpoint, Pulse and Resend mocked), `src/integrations/` (redirects) and `scripts/` (the new-client script, run in memory against this repo's files).
+- `npm run test:unit`: vitest for `worker/` (the contact endpoint, Pulse and Resend mocked), `src/integrations/` (redirects, the Pulse config file), `src/lib/pulse-data.ts` and `scripts/` (the new-client script, run in memory against this repo's files; the Pulse data script with a mocked fetch).
 
 - Playwright against `astro preview` or `wrangler dev` on localhost: pages render, nav and enquiry flow work with and without JS, axe has no violations, reduced-motion is honoured.
 - Mock the Pulse API and Resend in tests. Turnstile test keys only.

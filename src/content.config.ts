@@ -6,6 +6,7 @@ import { defineCollection, reference } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { areas, categories, faqTopics, styles } from "./content/options";
+import { pulseFaqs } from "./lib/pulse-data";
 
 /** The lists themselves are content (src/content/options.ts). An empty styles list switches the style field off. */
 const style = styles.length ? z.enum(styles as [string, ...string[]]) : z.never();
@@ -83,8 +84,13 @@ const testimonials = defineCollection({
   }),
 });
 
+/**
+ * Questions and answers. Once the owner has published some in the Pulse dashboard (pulse-app D67) those are the
+ * FAQ; until then, and in every local build, it is faqs.yaml.
+ */
+const ownerFaqs = pulseFaqs(faqTopics);
 const faqs = defineCollection({
-  loader: file("./src/content/faqs.yaml"),
+  loader: ownerFaqs.length ? () => ownerFaqs : file("./src/content/faqs.yaml"),
   schema: z.object({
     question: z.string(),
     answer: z.string(),

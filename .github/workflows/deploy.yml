@@ -1,9 +1,13 @@
 name: Deploy
 # Deploys the site Worker to Cloudflare (workers.dev) on every push to main, after the build passes.
+# Every three hours it also asks Pulse whether the owner has published a change in the dashboard (pulse-app D67)
+# and deploys again only if the answer differs from what the live site was built with.
 on:
   push:
     branches: [main]
   workflow_dispatch: # redeploy by hand, e.g. after changing a GitHub secret
+  schedule:
+    - cron: "41 */3 * * *"
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -19,14 +23,28 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Has the owner changed anything in Pulse?
+        id: pulse
+        if: github.event_name == 'schedule'
+        run: |
+          state=$(node scripts/fetch-pulse-data.mjs --check)
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          echo "Pulse content compared with the live site: $state" >> "$GITHUB_STEP_SUMMARY"
       - run: npm ci
+        if: github.event_name != 'schedule' || steps.pulse.outputs.state == 'changed'
+      - name: Read what the owner published in Pulse
+        if: github.event_name != 'schedule' || steps.pulse.outputs.state == 'changed'
+        run: node scripts/fetch-pulse-data.mjs
       - run: npm run build
+        if: github.event_name != 'schedule' || steps.pulse.outputs.state == 'changed'
       - name: Rename the Worker in place (pulse-app D60; one-off, does nothing once it is called pulse-site)
+        if: github.event_name != 'schedule' || steps.pulse.outputs.state == 'changed'
         run: bash scripts/rename-worker.sh rebirth-dummy pulse-site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: wrangler deploy
+        if: github.event_name != 'schedule' || steps.pulse.outputs.state == 'changed'
         # Worker secrets for /api/contact come from GitHub secrets RESEND_API_KEY and CONTACT_TO.
         # Only the ones that are set are uploaded; deploys never delete existing Worker secrets.
         run: |
@@ -38,3 +56,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           CONTACT_TO: ${{ secrets.CONTACT_TO }}
+      - name: Tell Pulse what this site has
+        # Pulse reads /pulse.config.json from the live site itself, so this sends no data and needs no secret.
+        # Fails only when Pulse read the file and found a mistake in it; Pulse being unreachable does not fail a deploy.
+        if: github.event_name != 'schedule'
+        run: node scripts/fetch-pulse-data.mjs --announce | tee -a "$GITHUB_STEP_SUMMARY"
