@@ -139,6 +139,8 @@ describe("POST /api/contact on a site that uses Pulse", () => {
       phone: "0400 000 000",
       consent: true,
       page: "/",
+      // Tells Pulse this came from the back-up form, so a compulsory answer it never asked for is not a refusal (pulse-app D71).
+      fallback: true,
     });
   });
 
@@ -199,6 +201,7 @@ describe.skipIf(products.length === 0)("POST /api/contact with a supply-only ord
       phone: "0400 000 000",
       consent: true,
       page: "/supply/",
+      fallback: true,
     });
   });
 

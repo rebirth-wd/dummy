@@ -39,13 +39,15 @@ export const enquiryOptions = {
   /**
    * Questions a customer must answer: any of "budget", "timing", "suburb", "phone" (project, name, email and
    * consent always are). A form that asks real questions puts off people who are only selling to the business.
-   * Tick the same ones under Settings in the Pulse dashboard.
+   * With a Pulse site key, each deploy reads the ones ticked under Settings in the Pulse dashboard and uses those
+   * instead (pulse-app D71); this list is the starting point and what a local build uses.
    */
   required: ["timing"] as ReadonlyArray<"budget" | "timing" | "suburb" | "phone">,
   /**
    * The business's own questions (pulse-app D69): each a choice from a list. They are set in the Pulse dashboard
-   * (Settings, "Your own questions"), which is what the form on the site asks. List the same ones here, with the
-   * same `id`, wording and answers, so the plain form (no JavaScript, or Pulse unreachable) asks them too.
+   * (Settings, "Your own questions"), which is what the form on the site asks. Each deploy reads them from
+   * Pulse, so the plain form (no JavaScript, or Pulse unreachable) asks them too with no edit here (pulse-app D71).
+   * This list is what a local build, or a site with no Pulse site key, asks.
    * `projects`: asked only for those projects. Empty list = no extra questions.
    */
   questions: [

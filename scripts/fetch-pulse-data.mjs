@@ -2,7 +2,8 @@
 /**
  * Keeps the site in step with what the owner changes in the Pulse dashboard (pulse-app D67), with no hand edits.
  *
- *   node scripts/fetch-pulse-data.mjs             read GET <api>/v1/site-data?key=<site key> and rewrite src/content/pulse-data.json
+ *   node scripts/fetch-pulse-data.mjs             read GET <api>/v1/site-data?key=<site key> (and the enquiry form's settings from
+ *                                                 GET <api>/v1/widget/config) and rewrite src/content/pulse-data.json
  *   node scripts/fetch-pulse-data.mjs --check     print "changed" or "same": does the API differ from the live site's /pulse-data.json?
  *   node scripts/fetch-pulse-data.mjs --announce  after a deploy: ask Pulse to read this site's /pulse.config.json again
  *
@@ -30,7 +31,30 @@ export function readData(body) {
     // Only the values: publish times would make every comparison a change for no visible difference.
     collections[key] = list.map((e) => ({ values: e.values }));
   }
-  return { slots: body.slots, collections };
+  const form = readForm(body);
+  return { slots: body.slots, collections, ...(form ? { form } : {}) };
+}
+
+/**
+ * The enquiry form's settings from the Pulse dashboard (pulse-app D69, D71), from the form config the Pulse form
+ * itself reads (or from this site's own snapshot): which questions are compulsory and the business's own questions.
+ * The plain form is built from these, so it asks what the dashboard says without a hand edit. null if unreadable.
+ */
+export function readForm(body) {
+  const form = isObject(body) ? body.form : null;
+  if (!isObject(form)) return null;
+  const text = (v, max) => (typeof v === "string" && v.trim() && v.trim().length <= max ? v.trim() : null);
+  const required = (Array.isArray(form.required) ? form.required : []).filter((f) => ["budget", "timing", "suburb", "phone"].includes(f));
+  const questions = [];
+  for (const q of Array.isArray(form.questions) ? form.questions : []) {
+    if (!isObject(q) || typeof q.id !== "string" || !/^[A-Za-z0-9_-]{1,30}$/.test(q.id) || questions.some((x) => x.id === q.id)) continue;
+    const label = text(q.label, 200);
+    const options = Array.isArray(q.options) ? q.options.map((o) => text(o, 60)).filter(Boolean) : [];
+    if (!label || options.length < 2) continue;
+    const projects = Array.isArray(q.projects) ? q.projects.filter((v) => typeof v === "string" && v) : [];
+    questions.push({ id: q.id, label, options, ...(q.required === true ? { required: true } : {}), ...(projects.length ? { projects } : {}) });
+  }
+  return { required, questions };
 }
 
 /** JSON with object keys in order, so two equal answers always compare equal. */
@@ -44,9 +68,9 @@ export function stable(value) {
   return JSON.stringify(value) ?? "null";
 }
 
-async function getJson(url, fetchImpl) {
+async function getJson(url, fetchImpl, headers = {}) {
   try {
-    const res = await fetchImpl(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(15_000) });
+    const res = await fetchImpl(url, { headers: { accept: "application/json", ...headers }, signal: AbortSignal.timeout(15_000) });
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -57,16 +81,28 @@ async function getJson(url, fetchImpl) {
 /** `fresh` skips Pulse's five-minute cache: a build must use what was published a moment ago ("Publish now", pulse-app D70). */
 const dataUrl = ({ apiUrl, siteKey }, fresh = false) => `${apiUrl}/v1/site-data?key=${encodeURIComponent(siteKey)}${fresh ? "&fresh=1" : ""}`;
 
+/** The form config is public but only answers a site Pulse knows, so the request says which site is asking. */
+const formNow = async ({ apiUrl, siteUrl, siteKey }, fetchImpl) => readForm(await getJson(`${apiUrl}/v1/widget/config?key=${encodeURIComponent(siteKey)}`, fetchImpl, { origin: siteUrl }));
+
+/** With the form's settings: Pulse's as they are now, or else the ones the live site was built with. */
+const withForm = (data, form, live) => {
+  const use = form ?? live?.form;
+  return use ? { ...data, form: use } : { slots: data.slots, collections: data.collections };
+};
+
 /** Where the answer came from: "api", "live" (the site as deployed now), "kept" (file left alone) or "off" (no site key). */
 export async function refresh({ apiUrl, siteUrl, siteKey, file, fetchImpl = fetch }) {
   if (!siteKey || !apiUrl) return { source: "off", data: null };
   let data = readData(await getJson(dataUrl({ apiUrl, siteKey }, true), fetchImpl));
   let source = "api";
+  const form = await formNow({ apiUrl, siteUrl, siteKey }, fetchImpl);
+  const live = data && form ? null : readData(await getJson(`${siteUrl}/pulse-data.json`, fetchImpl));
   if (!data) {
-    data = readData(await getJson(`${siteUrl}/pulse-data.json`, fetchImpl));
+    data = live;
     source = "live";
   }
   if (!data) return { source: "kept", data: null };
+  data = withForm(data, form, live);
   writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
   return { source, data };
 }
@@ -74,9 +110,11 @@ export async function refresh({ apiUrl, siteUrl, siteKey, file, fetchImpl = fetc
 /** "changed" when the API can be read and differs from what the live site was built with. Anything unreadable is "same". */
 export async function check({ apiUrl, siteUrl, siteKey, fetchImpl = fetch }) {
   if (!siteKey || !apiUrl) return "same";
-  const now = readData(await getJson(dataUrl({ apiUrl, siteKey }), fetchImpl));
-  if (!now) return "same";
+  const data = readData(await getJson(dataUrl({ apiUrl, siteKey }), fetchImpl));
+  if (!data) return "same";
   const live = readData(await getJson(`${siteUrl}/pulse-data.json`, fetchImpl));
+  // Form settings that cannot be read now count as the ones the live site has: never a change by themselves.
+  const now = withForm(data, await formNow({ apiUrl, siteUrl, siteKey }, fetchImpl), live);
   // A live site with no snapshot yet was built without Pulse data: that is the empty answer.
   return stable(now) === stable(live ?? { slots: {}, collections: {} }) ? "same" : "changed";
 }

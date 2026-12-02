@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { announce, check, readData, readSite, refresh, stable } from "./fetch-pulse-data.mjs";
+import { announce, check, readData, readForm, readSite, refresh, stable } from "./fetch-pulse-data.mjs";
 
 const site = { apiUrl: "https://api.example", siteUrl: "https://site.example", siteKey: "pk_test_site_0001" };
 const DATA_URL = "https://api.example/v1/site-data?key=pk_test_site_0001";
@@ -75,6 +75,61 @@ describe("fetch-pulse-data", () => {
     expect(await check({ ...site, fetchImpl: web({ [DATA_URL]: { slots: {}, collections: {} }, [SNAPSHOT_URL]: 404 }).impl })).toBe("same");
     expect(await check({ ...site, fetchImpl: web({ [DATA_URL]: 503, [SNAPSHOT_URL]: built }).impl })).toBe("same");
     expect(await check({ ...site, fetchImpl: web({}).impl })).toBe("same");
+  });
+  describe("the enquiry form's settings (pulse-app D71)", () => {
+    const FORM_URL = "https://api.example/v1/widget/config?key=pk_test_site_0001";
+    const config = {
+      siteName: "Test",
+      form: {
+        projects: [{ value: "a", label: "A" }],
+        required: ["timing", "phone", "name"],
+        questions: [
+          { id: "layout", label: " Is the layout changing? ", type: "buttons", options: ["Yes", "No"], required: true },
+          { id: "home", label: "What kind of home?", type: "dropdown", options: ["House", "Unit"], projects: ["a"] },
+          // Not askable: one answer, a repeated id, no wording.
+          { id: "one", label: "Only one", options: ["Yes"] },
+          { id: "layout", label: "Again", options: ["Yes", "No"] },
+          { id: "blank", label: " ", options: ["Yes", "No"] },
+        ],
+      },
+    };
+    const form = {
+      required: ["timing", "phone"],
+      questions: [
+        { id: "layout", label: "Is the layout changing?", options: ["Yes", "No"], required: true },
+        { id: "home", label: "What kind of home?", options: ["House", "Unit"], projects: ["a"] },
+      ],
+    };
+
+    it("keeps the compulsory questions and the askable own questions", () => {
+      expect(readForm(config)).toEqual(form);
+      expect(readForm({ form: {} })).toEqual({ required: [], questions: [] });
+      for (const bad of [null, [], { error: "origin_not_allowed" }, { form: "x" }]) expect(readForm(bad)).toBeNull();
+    });
+    it("a build writes them beside the owner's content, asking as this site", async () => {
+      const file = tmp();
+      const w = web({ [FRESH_URL]: api, [FORM_URL]: config });
+      const seen: Array<Record<string, string>> = [];
+      const impl = ((input: string | URL | Request, init?: RequestInit) => (seen.push(init?.headers as Record<string, string>), w.impl(input, init))) as typeof fetch;
+      expect((await refresh({ ...site, file, fetchImpl: impl })).source).toBe("api");
+      expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ ...built, form });
+      expect(seen[w.calls.findIndex((c) => c.url === FORM_URL)]!.origin).toBe("https://site.example");
+    });
+    it("when Pulse's form settings cannot be read, a build keeps the ones the live site has", async () => {
+      const file = tmp();
+      expect((await refresh({ ...site, file, fetchImpl: web({ [FRESH_URL]: api, [FORM_URL]: 503, [SNAPSHOT_URL]: { ...built, form } }).impl })).source).toBe("api");
+      expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ ...built, form });
+    });
+    it("a change to them is a change; not being able to read them is not", async () => {
+      const live = { ...built, form };
+      expect(await check({ ...site, fetchImpl: web({ [DATA_URL]: api, [FORM_URL]: config, [SNAPSHOT_URL]: live }).impl })).toBe("same");
+      const edited = { ...config, form: { ...config.form, required: ["timing"] } };
+      expect(await check({ ...site, fetchImpl: web({ [DATA_URL]: api, [FORM_URL]: edited, [SNAPSHOT_URL]: live }).impl })).toBe("changed");
+      // The live site was built before it read form settings.
+      expect(await check({ ...site, fetchImpl: web({ [DATA_URL]: api, [FORM_URL]: config, [SNAPSHOT_URL]: built }).impl })).toBe("changed");
+      expect(await check({ ...site, fetchImpl: web({ [DATA_URL]: api, [FORM_URL]: 503, [SNAPSHOT_URL]: live }).impl })).toBe("same");
+      expect(await check({ ...site, fetchImpl: web({ [DATA_URL]: api, [SNAPSHOT_URL]: live }).impl })).toBe("same");
+    });
   });
   it("after a deploy asks Pulse to read the config, and fails only on a mistake in the file", async () => {
     const REFRESH = "https://api.example/v1/site-config/refresh?key=pk_test_site_0001";

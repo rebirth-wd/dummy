@@ -94,6 +94,9 @@ export async function sendToPulse(e: Enquiry, origin: string, env: Pick<Env, "PU
     message: e.message || undefined,
     consent: true,
     page: e.page || undefined,
+    // This is the site's back-up form, which can be behind the dashboard's settings: Pulse keeps the enquiry even
+    // if a compulsory answer is missing and marks it on the lead (pulse-app D71).
+    fallback: true,
   };
   try {
     const res = await fetcher(`${(env.PULSE_API_BASE ?? site.pulseApiBase).replace(/\/$/, "")}/v1/enquiries`, {

@@ -9,8 +9,23 @@ import data from "../content/pulse-data.json" with { type: "json" };
 export interface PulseData {
   slots: Record<string, unknown>;
   collections: Record<string, Array<{ values: Record<string, unknown> }>>;
+  form?: PulseFormSettings;
+}
+export interface PulseFormSettings {
+  required: Array<"budget" | "timing" | "suburb" | "phone">;
+  questions: Array<{ id: string; label: string; options: string[]; required?: boolean; projects?: string[] }>;
 }
 export const pulseData = data as PulseData;
+
+/**
+ * The enquiry form's settings from the Pulse dashboard, as this build read them (pulse-app D71): which of the
+ * standard questions are compulsory, and the business's own questions. null when the build had none (a local
+ * build, a test, a site with no Pulse site key): options.ts applies then.
+ */
+export function pulseForm(d: PulseData = pulseData): PulseFormSettings | null {
+  const f = d.form;
+  return f && Array.isArray(f.required) && Array.isArray(f.questions) ? f : null;
+}
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
