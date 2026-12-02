@@ -1,7 +1,7 @@
 ---
+import { phone } from "../../lib/contact";
 import Base from "../../layouts/Base.astro";
 import { pages } from "../../content/pages";
-import { site } from "../../site.config";
 const s = pages.quote.success;
 ---
 
@@ -10,7 +10,7 @@ const s = pages.quote.success;
     <header class="page-head">
       <span class="ds-eyebrow">Enquiry sent</span>
       <h1>{s.heading}</h1>
-      <p class="ds-lead">{s.text} <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a></p>
+      <p class="ds-lead">{s.text} <a href={`tel:${phone.tel}`}>{phone.display}</a></p>
       <p><a class="ds-button ds-button--soft" href="/projects/">Browse recent projects</a></p>
     </header>
   </div>

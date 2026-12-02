@@ -6,6 +6,8 @@ import { announce, check, readData, readSite, refresh, stable } from "./fetch-pu
 
 const site = { apiUrl: "https://api.example", siteUrl: "https://site.example", siteKey: "pk_test_site_0001" };
 const DATA_URL = "https://api.example/v1/site-data?key=pk_test_site_0001";
+/** A build reads past Pulse's cache (pulse-app D69); the three-hourly check reads the cached answer. */
+const FRESH_URL = `${DATA_URL}&fresh=1`;
 const SNAPSHOT_URL = "https://site.example/pulse-data.json";
 const api = { slots: { banner: "Closed Monday" }, collections: { faqs: [{ values: { question: "Q", answer: "A" }, publishedAt: "2026-12-01T00:00:00.000Z" }] } };
 const built = { slots: { banner: "Closed Monday" }, collections: { faqs: [{ values: { question: "Q", answer: "A" } }] } };
@@ -47,15 +49,15 @@ describe("fetch-pulse-data", () => {
   });
   it("writes the API's answer before a build", async () => {
     const file = tmp();
-    expect((await refresh({ ...site, file, fetchImpl: web({ [DATA_URL]: api }).impl })).source).toBe("api");
+    expect((await refresh({ ...site, file, fetchImpl: web({ [FRESH_URL]: api }).impl })).source).toBe("api");
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(built);
   });
   it("falls back to what the live site shows, then to the file as it is", async () => {
     const file = tmp();
-    expect((await refresh({ ...site, file, fetchImpl: web({ [DATA_URL]: 503, [SNAPSHOT_URL]: built }).impl })).source).toBe("live");
+    expect((await refresh({ ...site, file, fetchImpl: web({ [FRESH_URL]: 503, [SNAPSHOT_URL]: built }).impl })).source).toBe("live");
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(built);
     const untouched = tmp();
-    expect((await refresh({ ...site, file: untouched, fetchImpl: web({ [DATA_URL]: 404 }).impl })).source).toBe("kept");
+    expect((await refresh({ ...site, file: untouched, fetchImpl: web({ [FRESH_URL]: 404 }).impl })).source).toBe("kept");
     expect(JSON.parse(readFileSync(untouched, "utf8"))).toEqual({ slots: {}, collections: {} });
   });
   it("does nothing for a site with no Pulse key", async () => {

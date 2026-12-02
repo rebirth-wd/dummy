@@ -1,6 +1,6 @@
 ---
+import { phone } from "../lib/contact";
 import { pages } from "../content/pages";
-import { site } from "../site.config";
 import { ctaNav } from "../lib/nav";
 const c = pages.cta;
 ---
@@ -13,7 +13,7 @@ const c = pages.cta;
     </div>
     <div class="ds-cta-band__actions">
       <a class="ds-button" href={ctaNav.href} data-pulse-open>{c.primary}</a>
-      <a class="ds-button ds-button--ghost" href={`tel:${site.phone.tel}`}>Call {site.phone.display}</a>
+      <a class="ds-button ds-button--ghost" href={`tel:${phone.tel}`}>Call {phone.display}</a>
     </div>
   </div>
 </section>

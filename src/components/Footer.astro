@@ -1,4 +1,5 @@
 ---
+import { hoursLines, phone } from "../lib/contact";
 import { getCollection } from "astro:content";
 import Logo from "./Logo.astro";
 import { site } from "../site.config";
@@ -30,10 +31,10 @@ const year = new Date().getFullYear();
       <div>
         <h2>Contact</h2>
         <ul>
-          <li><a href={`tel:${site.phone.tel}`}>{site.phone.display}</a></li>
+          <li><a href={`tel:${phone.tel}`}>{phone.display}</a></li>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
           <li>{site.address.street}, {site.address.locality} {site.address.region} {site.address.postcode}</li>
-          {site.hours.map((h) => <li>{h.label}</li>)}
+          {hoursLines.map((line) => <li>{line}</li>)}
         </ul>
       </div>
     </div>

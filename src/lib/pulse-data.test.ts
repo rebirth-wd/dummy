@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bannerText, pulseData, pulseFaqs } from "./pulse-data";
+import { bannerText, ownerHours, phoneNumber, pulseData, pulseFaqs } from "./pulse-data";
 
 const topics = ["Cost", "Process"];
 const faq = (values: Record<string, unknown>) => ({ values });
@@ -35,5 +35,19 @@ describe("what the owner changed in Pulse", () => {
   it("leaves out entries that are incomplete or in a section the site does not have", () => {
     const d = { slots: {}, collections: { faqs: [faq({ question: "No answer", topic: "Cost" }), faq({ question: "Q", answer: "A", topic: "Warranty" }), faq({ question: 7, answer: "A", topic: "Cost" })] } };
     expect(pulseFaqs(topics, d)).toEqual([]);
+  });
+  it("uses the owner's phone number when there is one, and the site's own otherwise", () => {
+    const built = { display: "01 2345 6789", tel: "+99123456789" };
+    expect(phoneNumber(built)).toEqual(built);
+    expect(phoneNumber(built, { slots: { phone: null }, collections: {} })).toEqual(built);
+    expect(phoneNumber(built, { slots: { phone: "call us" }, collections: {} })).toEqual(built);
+    expect(phoneNumber(built, { slots: { phone: " (02) 5550 1234 " }, collections: {} })).toEqual({ display: "(02) 5550 1234", tel: "0255501234" });
+    expect(phoneNumber(built, { slots: { phone: "+99 2 5550-1234" }, collections: {} })).toEqual({ display: "+99 2 5550-1234", tel: "+99255501234" });
+  });
+  it("reads the owner's opening hours one line at a time, or none", () => {
+    expect(ownerHours()).toBeNull();
+    expect(ownerHours({ slots: { hours: "  \n " }, collections: {} })).toBeNull();
+    expect(ownerHours({ slots: { hours: ["Mon"] }, collections: {} })).toBeNull();
+    expect(ownerHours({ slots: { hours: "Mon to Fri, 8am to 4pm\r\n\n  Sat by appointment " }, collections: {} })).toEqual(["Mon to Fri, 8am to 4pm", "Sat by appointment"]);
   });
 });
