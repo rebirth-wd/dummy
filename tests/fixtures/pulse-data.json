@@ -1,5 +1,29 @@
 {
-  "slots": {},
+  "slots": {
+    "email": "owner@fixture-shop.example",
+    "social_facebook": "https://www.facebook.com/fixture-shop",
+    "hours": {
+      "week": {
+        "mon": { "open": "06:30", "close": "15:00" },
+        "tue": { "open": "06:30", "close": "15:00" },
+        "wed": { "open": "06:30", "close": "15:00" },
+        "thu": { "open": "06:30", "close": "15:00" },
+        "fri": { "open": "06:30", "close": "13:00" },
+        "sat": null,
+        "sun": null
+      },
+      "exceptions": [
+        { "date": "2001-01-01", "label": "Long past, never shown" },
+        { "date": "2099-12-24", "label": "Fixture short day", "open": "06:30", "close": "11:00" },
+        { "date": "2099-12-25", "label": "Fixture holiday <b>&</b>" }
+      ]
+    },
+    "home_lead": "An owner's opening line for the home page, with <i>angle brackets</i> & an ampersand.",
+    "about_heading": "An owner's heading for the about page",
+    "about_lead": "An owner's opening line for the about page.",
+    "about_title": "An owner's search title",
+    "about_description": "An owner's search description with \"quotes\"."
+  },
   "collections": {
     "blog": [
       {
@@ -211,6 +235,16 @@
           "before": null
         }
       }
+    ],
+    "team": [
+      { "values": { "name": "Fixture Person One", "role": "Fixture role one", "bio": "A fixture bio with <b>angle brackets</b> & an ampersand." } },
+      { "values": { "name": "", "role": "Left out: no name" } },
+      { "values": { "name": "Fixture Person Two", "role": "Fixture role two", "bio": null } }
+    ],
+    "testimonials": [
+      { "values": { "name": "Fixture Customer A", "quote": "A fixture review with <i>angle brackets</i> & \"quotes\".", "rating": "4", "project": "Fixture job", "suburb": "Fixture Town" } },
+      { "values": { "name": "Left out: no words", "quote": "", "rating": "5" } },
+      { "values": { "name": "Fixture Customer B", "quote": "A second fixture review.", "rating": "5", "project": null, "suburb": null } }
     ]
   }
 }

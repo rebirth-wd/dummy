@@ -1,5 +1,6 @@
 ---
-import { hoursLines, phone } from "../lib/contact";
+import { email, hoursLines, phone, socials, specialHoursLines } from "../lib/contact";
+import { titleCase } from "../lib/format";
 import { getCollection } from "astro:content";
 import Logo from "./Logo.astro";
 import { site } from "../site.config";
@@ -32,9 +33,11 @@ const year = new Date().getFullYear();
         <h2>Contact</h2>
         <ul>
           <li><a href={`tel:${phone.tel}`}>{phone.display}</a></li>
-          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={`mailto:${email}`}>{email}</a></li>
           <li>{site.address.street}, {site.address.locality} {site.address.region} {site.address.postcode}</li>
           {hoursLines.map((line) => <li>{line}</li>)}
+          {specialHoursLines.map((line) => <li data-special-hours>{line}</li>)}
+          {Object.entries(socials).map(([network, href]) => <li><a href={href} rel="noopener">{titleCase(network)}</a></li>)}
         </ul>
       </div>
     </div>

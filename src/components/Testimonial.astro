@@ -1,9 +1,10 @@
 ---
-import type { CollectionEntry } from "astro:content";
+/** One customer review: from testimonials.yaml, or one the owner added in Pulse (the same shape). */
 interface Props {
-  review: CollectionEntry<"testimonials">;
+  review: { data: { name: string; suburb: string; project: string; rating: number; quote: string } };
 }
 const d = Astro.props.review.data;
+const where = [d.project, d.suburb].filter(Boolean).join(", ");
 ---
 
 <figure class="ds-testimonial">
@@ -11,5 +12,5 @@ const d = Astro.props.review.data;
     <p class="ds-stars" role="img" aria-label={`Rated ${d.rating} out of 5`}>{"★".repeat(d.rating)}</p>
     <blockquote><p>{d.quote}</p></blockquote>
   </div>
-  <figcaption><strong>{d.name}</strong><span>{d.project}, {d.suburb}</span></figcaption>
+  <figcaption><strong>{d.name}</strong>{where && <span>{where}</span>}</figcaption>
 </figure>

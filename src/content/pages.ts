@@ -2,9 +2,10 @@
  * Page copy that is not a repeating item (services, projects, FAQs, reviews live in their own files).
  * Words in {braces} are filled in by the page: keep the braces, change the words around them.
  */
+import { withOwnerWords } from "../lib/pulse-data";
 import { site } from "../site.config";
 
-export const pages = {
+const copy = {
   home: {
     title: "Kitchen and bathroom renovations in Brisbane",
     description: "Calder + Vale designs and builds kitchens, bathrooms, ensuites and laundries across Brisbane's inner suburbs. One crew, fixed prices, 6-year warranty.",
@@ -222,3 +223,9 @@ export const pages = {
     launcher: "Get a quote",
   },
 } as const;
+
+/**
+ * The copy the pages show. The owner may replace a page's title, description, heading and lead in the Pulse
+ * dashboard (the pages listed under `ownerPages` in pulse.config.ts); everything else is as written above.
+ */
+export const pages = withOwnerWords(copy);

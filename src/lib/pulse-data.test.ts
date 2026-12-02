@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bannerText, ownerHours, phoneNumber, pulseData, pulseFaqs } from "./pulse-data";
+import { bannerText, emailAddress, ownerHours, phoneNumber, pulseData, pulseFaqs, pulseReviews, pulseTeam, socialLinks, withOwnerWords } from "./pulse-data";
 
 const topics = ["Cost", "Process"];
 const faq = (values: Record<string, unknown>) => ({ values });
@@ -44,11 +44,39 @@ describe("what the owner changed in Pulse", () => {
     expect(phoneNumber(built, { slots: { phone: " (02) 5550 1234 " }, collections: {} })).toEqual({ display: "(02) 5550 1234", tel: "0255501234" });
     expect(phoneNumber(built, { slots: { phone: "+99 2 5550-1234" }, collections: {} })).toEqual({ display: "+99 2 5550-1234", tel: "+99255501234" });
   });
-  it("reads the owner's opening hours one line at a time, or none", () => {
-    expect(ownerHours()).toBeNull();
-    expect(ownerHours({ slots: { hours: "  \n " }, collections: {} })).toBeNull();
-    expect(ownerHours({ slots: { hours: ["Mon"] }, collections: {} })).toBeNull();
-    expect(ownerHours({ slots: { hours: "Mon to Fri, 8am to 4pm\r\n\n  Sat by appointment " }, collections: {} })).toEqual(["Mon to Fri, 8am to 4pm", "Sat by appointment"]);
+  // Opening hours were one box of free text; since pulse-app D73 they are a week of times with dated exceptions.
+  it("reads the owner's opening hours, or none; free text saved before hours had their own editor is ignored", () => {
+    expect(ownerHours("2026-12-01")).toBeNull();
+    expect(ownerHours("2026-12-01", { slots: { hours: "Mon to Fri, 8am to 4pm" }, collections: {} })).toBeNull();
+    const day = { open: "08:00", close: "16:00" };
+    const hours = { week: { mon: day, tue: day, wed: day, thu: day, fri: day, sat: null, sun: null }, exceptions: [{ date: "2026-12-25", label: "Christmas Day" }] };
+    expect(ownerHours("2026-12-01", { slots: { hours }, collections: {} })).toEqual({
+      lines: ["Monday to Friday: 8 am to 4 pm", "Saturday and Sunday: closed"],
+      structured: [{ days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "16:00" }],
+      special: [{ date: "2026-12-25", label: "Christmas Day" }],
+    });
+  });
+  it("uses the owner's email only when it is one", () => {
+    expect(emailAddress("built@site.example")).toBe("built@site.example");
+    expect(emailAddress("built@site.example", { slots: { email: " owner@shop.example " }, collections: {} })).toBe("owner@shop.example");
+    expect(emailAddress("built@site.example", { slots: { email: "x\"><script>@a.b" }, collections: {} })).toBe("built@site.example");
+    expect(emailAddress("built@site.example", { slots: { email: 7 }, collections: {} })).toBe("built@site.example");
+  });
+  it("adds the owner's social pages to the site's own, https only", () => {
+    const built = { instagram: "https://www.instagram.com/built" };
+    expect(socialLinks(built)).toEqual(built);
+    expect(socialLinks(built, { slots: { social_facebook: "https://www.facebook.com/shop", social_instagram: "https://www.instagram.com/shop", social_x: "javascript:alert(1)", banner: "https://not-a-social.example" }, collections: {} })).toEqual({
+      instagram: "https://www.instagram.com/shop",
+      facebook: "https://www.facebook.com/shop",
+    });
+  });
+  it("puts the owner's words over a page's own, one line of text at a time", () => {
+    const copy = { home: { title: "Built title", heading: ["Two", "lines"], lead: "Built lead" }, about: { title: "About", heading: "Built heading", steps: [{ title: "One" }] } } as const;
+    expect(withOwnerWords(copy)).toEqual(copy);
+    const own = withOwnerWords(copy, { slots: { home_title: " Owner title ", home_heading: "Not used: the heading is two lines", about_heading: "Owner heading", about_lead: "No such line on this page", about_title: "", other_title: "No such page" }, collections: {} });
+    expect(own).toEqual({ home: { title: "Owner title", heading: ["Two", "lines"], lead: "Built lead" }, about: { title: "About", heading: "Owner heading", steps: [{ title: "One" }] } });
+    // The copy itself is never changed.
+    expect(copy.home.title).toBe("Built title");
   });
 });
 
@@ -100,6 +128,30 @@ describe("blog posts and gallery photos from Pulse (pulse-app D73)", () => {
     expect(pulseGallery(d)).toEqual([
       { caption: "Kitchen", photo: img("after"), before: img("before") },
       { caption: "Bathroom", photo: img("solo"), before: null },
+    ]);
+  });
+});
+
+describe("team and reviews from Pulse (pulse-app D73)", () => {
+  it("has none in the committed data, so team.yaml and testimonials.yaml are shown", () => {
+    expect(pulseTeam()).toEqual([]);
+    expect(pulseReviews()).toEqual([]);
+  });
+  it("reads the team in the owner's order and leaves out a person with no name or role", () => {
+    const team = pulseTeam({ slots: {}, collections: { team: [{ values: { name: " Sam ", role: "Lead", bio: "Twenty years." } }, { values: { name: "No role" } }, { values: { name: "Kim", role: "Designer", bio: 7 } }] } });
+    expect(team).toEqual([
+      { id: "member-1", name: "Sam", role: "Lead", bio: "Twenty years.", order: 1 },
+      { id: "member-2", name: "Kim", role: "Designer", bio: "", order: 2 },
+    ]);
+  });
+  it("reads reviews, counts a rating that is not 1 to 5 as 5, and leaves out one with no name or words", () => {
+    const reviews = pulseReviews({
+      slots: {},
+      collections: { testimonials: [{ values: { name: "A", quote: "Great.", rating: "4", project: "Job", suburb: "Town" } }, { values: { name: "B", quote: "" } }, { values: { name: "C", quote: "Fine.", rating: "11" } }, { values: { quote: "No name" } }] },
+    });
+    expect(reviews).toEqual([
+      { name: "A", quote: "Great.", rating: 4, project: "Job", suburb: "Town" },
+      { name: "C", quote: "Fine.", rating: 5, project: "", suburb: "" },
     ]);
   });
 });

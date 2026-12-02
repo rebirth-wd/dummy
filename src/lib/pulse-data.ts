@@ -5,6 +5,7 @@
  * and always show the site's own content files. Pages never call Pulse.
  */
 import data from "../content/pulse-data.json" with { type: "json" };
+import { readHours, type OwnerHours } from "./hours";
 import { richTextToHtml, richTextToPlain } from "./rich-text";
 
 /**
@@ -50,19 +51,47 @@ export function phoneNumber(fallback: { display: string; tel: string }, d: Pulse
 }
 
 /**
- * Opening hours as lines to show: the owner's (one per line in Pulse), or null when they have saved none and the
- * site's own hours in site.config.ts apply. Owner's hours are free text, so they are shown but not sent to search
- * engines as structured hours.
+ * Opening hours the owner set in Pulse (the `hours` slot, a week of times plus public-holiday dates), or null when
+ * they have set none and the site's own hours in site.config.ts apply. `today` is YYYY-MM-DD in the business's
+ * time zone: special dates before it are left out.
  */
-export function ownerHours(d: PulseData = pulseData): string[] | null {
-  const raw = d.slots?.hours;
-  if (typeof raw !== "string") return null;
-  const lines = raw
-    .split(/\r?\n/)
-    .map((l) => l.trim().slice(0, 80))
-    .filter(Boolean)
-    .slice(0, 10);
-  return lines.length ? lines : null;
+export const ownerHours = (today: string, d: PulseData = pulseData): OwnerHours | null => readHours(d.slots?.hours, today);
+
+/** The email address to show: the owner's when they have saved a usable one, otherwise the fallback. */
+export function emailAddress(fallback: string, d: PulseData = pulseData): string {
+  const own = text(d.slots?.email, 200);
+  return /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(own) ? own : fallback;
+}
+
+/**
+ * Social profile links: the site's own, with any the owner saved in Pulse (slots named `social_<network>`) added
+ * or replacing them. Only https addresses are kept.
+ */
+export function socialLinks(fallback: Record<string, string>, d: PulseData = pulseData): Record<string, string> {
+  const out: Record<string, string> = { ...fallback };
+  for (const [key, value] of Object.entries(d.slots ?? {})) {
+    const own = text(value, 600);
+    if (key.startsWith("social_") && /^https:\/\/[^\s"'<>]+$/.test(own)) out[key.slice("social_".length)] = own;
+  }
+  return out;
+}
+
+/** The words of a page an owner may replace in Pulse: slots named `<page>_<field>`, such as `home_lead`. */
+export const OWNER_WORDS = ["title", "description", "heading", "lead"] as const;
+
+/**
+ * The site's page copy with the owner's words in place of the built-in ones wherever they have saved some. Only a
+ * field that is one line of text in the copy can be replaced; everything else is returned as it was.
+ */
+export function withOwnerWords<T extends Record<string, object>>(copy: T, d: PulseData = pulseData): T {
+  const out: Record<string, object> = { ...copy };
+  for (const [page, block] of Object.entries(copy)) {
+    for (const field of OWNER_WORDS) {
+      const own = text(d.slots?.[`${page}_${field}`], 400);
+      if (own && typeof (block as Record<string, unknown>)[field] === "string") out[page] = { ...out[page], [field]: own };
+    }
+  }
+  return out as T;
 }
 
 export interface PulseFaq {
@@ -91,6 +120,51 @@ export function pulseFaqs(topics: readonly string[], d: PulseData = pulseData): 
     for (let n = 2; seen.has(id); n++) id = `${base}-${n}`;
     seen.add(id);
     out.push({ id, question, answer, topic, order: out.length + 1, home: e.values?.home === true });
+  }
+  return out;
+}
+
+export interface PulseTeamMember {
+  id: string;
+  name: string;
+  role: string;
+  bio: string;
+  order: number;
+}
+/**
+ * The owner's team, in their order, in the shape of team.yaml. A person with no name or no role is left out.
+ * Empty means: use team.yaml.
+ */
+export function pulseTeam(d: PulseData = pulseData): PulseTeamMember[] {
+  const out: PulseTeamMember[] = [];
+  for (const e of d.collections?.team ?? []) {
+    const name = text(e.values?.name, 80);
+    const role = text(e.values?.role, 80);
+    if (!name || !role) continue;
+    out.push({ id: `member-${out.length + 1}`, name, role, bio: text(e.values?.bio, 600), order: out.length + 1 });
+  }
+  return out;
+}
+
+export interface PulseReview {
+  name: string;
+  suburb: string;
+  project: string;
+  rating: number;
+  quote: string;
+}
+/**
+ * The owner's customer reviews, in their order, in the shape of testimonials.yaml. One with no name or no words is
+ * left out; a rating that is not 1 to 5 counts as 5. Empty means: use testimonials.yaml.
+ */
+export function pulseReviews(d: PulseData = pulseData): PulseReview[] {
+  const out: PulseReview[] = [];
+  for (const e of d.collections?.testimonials ?? []) {
+    const name = text(e.values?.name, 80);
+    const quote = text(e.values?.quote, 600);
+    if (!name || !quote) continue;
+    const rating = Number(e.values?.rating);
+    out.push({ name, quote, suburb: text(e.values?.suburb, 60), project: text(e.values?.project, 80), rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : 5 });
   }
   return out;
 }

@@ -1,6 +1,6 @@
 /** schema.org JSON-LD builders. Everything comes from site.config.ts and content, never hard-coded. */
 import { getCollection } from "astro:content";
-import { phone, structuredHours } from "./contact";
+import { email, phone, socials, specialHours, structuredHours } from "./contact";
 import { site } from "../site.config";
 import { pages } from "../content/pages";
 import { fill } from "./format";
@@ -19,7 +19,7 @@ export async function localBusiness(image: string): Promise<Thing> {
     description: `${site.tagline}. ${site.description}`,
     url: `${site.url}/`,
     telephone: phone.tel,
-    email: site.email,
+    email,
     priceRange: site.priceRange,
     image,
     address: {
@@ -32,6 +32,7 @@ export async function localBusiness(image: string): Promise<Thing> {
     },
     geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude },
     openingHoursSpecification: structuredHours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
+    ...(specialHours.length ? { specialOpeningHoursSpecification: specialHours.map((h) => ({ "@type": "OpeningHoursSpecification", validFrom: h.date, validThrough: h.date, opens: h.opens, closes: h.closes })) } : {}),
     areaServed: suburbs.map((s) => ({ "@type": "Place", name: `${s.data.name}, ${site.region.areaSuffix}` })),
     hasOfferCatalog: {
       "@type": "OfferCatalog",
@@ -44,7 +45,7 @@ export async function localBusiness(image: string): Promise<Thing> {
           priceSpecification: { "@type": "PriceSpecification", minPrice: s.data.priceFrom, maxPrice: s.data.priceTo, priceCurrency: "AUD" },
         })),
     },
-    ...(Object.keys(site.socials).length ? { sameAs: Object.values(site.socials) } : {}),
+    ...(Object.keys(socials).length ? { sameAs: Object.values(socials) } : {}),
   };
 }
 
