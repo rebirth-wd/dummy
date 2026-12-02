@@ -13,7 +13,7 @@ const MIN = Number(process.env.LH_MIN ?? 95);
 // One service page and one project page, whichever this client has (first by file name).
 const first = (dir) => readdirSync(`src/content/${dir}`).filter((f) => f.endsWith(".md")).sort().slice(0, 1).map((f) => `/${dir}/${f.replace(/\.md$/, "")}/`);
 // The supply-only price list, when this client has products (src/content/products.ts) and so has the page.
-const supplySlug = /\n  supply:\s*\{\s*slug:\s*"([^"]+)"/.exec(readFileSync("src/content/pages.ts", "utf8"))?.[1];
+const supplySlug = /\n {2}supply:\s*\{\s*slug:\s*"([^"]+)"/.exec(readFileSync("src/content/pages.ts", "utf8"))?.[1];
 const supply = supplySlug && /^\s*id:\s*"/m.test(readFileSync("src/content/products.ts", "utf8")) ? [`/${supplySlug}/`] : [];
 const pages = (process.env.LH_PAGES ?? ["/", "/services/", ...first("services"), "/projects/", ...first("projects"), "/about/", "/faq/", "/get-a-quote/", ...supply].join(",")).split(",");
 const chrome = await launch({ chromePath: process.env.CHROME_PATH ?? chromium.executablePath(), chromeFlags: ["--headless=new", "--no-sandbox"] });
