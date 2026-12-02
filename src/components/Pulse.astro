@@ -35,8 +35,13 @@ import { quotePath } from "../lib/nav";
   site.pulseSiteKey && (
     <script>
       import { definePulseConsent, definePulseEnquiry, trackJourney } from "@rebirth-wd/pulse-widget";
-      definePulseConsent();
+      // Each step gets its own turn, so the page stays responsive while they start: one long task on a slow
+      // phone becomes three short ones (the home page's Lighthouse total blocking time).
+      const pause = () => new Promise((done) => setTimeout(done));
       trackJourney();
+      await pause();
+      definePulseConsent();
+      await pause();
       definePulseEnquiry();
     </script>
   )
