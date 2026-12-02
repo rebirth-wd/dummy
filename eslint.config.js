@@ -5,7 +5,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["dist/**", ".astro/**", ".wrangler/**", "test-results/**", "playwright-report/**"] },
+  { ignores: ["dist/**", "dist-fixture/**", ".astro/**", ".wrangler/**", "test-results/**", "playwright-report/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,

@@ -1,0 +1,18 @@
+---
+/**
+ * A picture the owner added in Pulse (pulse-app D72): an address and a description, nothing more is known about
+ * it. It is shown cropped to a fixed shape, so the page never shifts while it loads.
+ */
+import type { PulseImage } from "../lib/pulse-data";
+
+interface Props {
+  image: PulseImage;
+  /** Width / height. */
+  ratio?: number;
+  priority?: boolean;
+  class?: string;
+}
+const { image, ratio = 4 / 3, priority = false, class: className } = Astro.props;
+---
+
+<img class:list={["pulse-image", className]} src={image.url} alt={image.alt} width="1200" height={Math.round(1200 / ratio)} loading={priority ? "eager" : "lazy"} decoding="async" fetchpriority={priority ? "high" : undefined} />

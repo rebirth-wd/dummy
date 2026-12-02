@@ -118,6 +118,35 @@ export const pages = {
       cta: "See the price list",
     },
   },
+  /**
+   * The blog (posts the owner writes in Pulse). `slug` is the page's address, `navLabel` its name in the menu.
+   * No page and no link until the owner has published a post.
+   */
+  blog: {
+    slug: "news",
+    navLabel: "News",
+    title: "News and ideas",
+    description: "News, finished rooms and renovation ideas from Calder + Vale.",
+    eyebrow: "News",
+    heading: "News and ideas",
+    lead: "What we have been building, and what we have learned doing it.",
+    all: "All posts",
+    read: "Read the post",
+    /** {date} is the day the post was published. */
+    published: "Published {date}",
+  },
+  /** The gallery (photos the owner adds in Pulse). No page and no link until the owner has published a photo. */
+  gallery: {
+    slug: "gallery",
+    navLabel: "Gallery",
+    title: "Gallery",
+    description: "Recent kitchens and bathrooms by Calder + Vale, with before and after photos.",
+    eyebrow: "Gallery",
+    heading: "Recent work",
+    lead: "Photos from recent jobs. Where we have one, the same room is shown before we started.",
+    before: "Before",
+    after: "After",
+  },
   /** The supply-only price list (products.ts). `slug` is the page's address, `navLabel` its name in the menu. */
   supply: {
     slug: "supply-only",

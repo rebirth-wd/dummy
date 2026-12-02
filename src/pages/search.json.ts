@@ -4,7 +4,8 @@ import { getCollection } from "astro:content";
 import { pages } from "../content/pages";
 import { products } from "../content/products";
 import { priceRange } from "../lib/format";
-import { quotePath, supplyPath } from "../lib/nav";
+import { blogPath, galleryPath, quotePath, supplyPath } from "../lib/nav";
+import { pulsePosts } from "../lib/pulse-data";
 
 export const GET: APIRoute = async () => {
   const items: Array<{ title: string; url: string; kind: string; text: string }> = [
@@ -14,7 +15,10 @@ export const GET: APIRoute = async () => {
     { title: "Questions and answers", url: "/faq/", kind: "Page", text: pages.faq.description },
     { title: pages.quote.title, url: quotePath, kind: "Page", text: "quote cost price contact enquiry" },
     ...(supplyPath ? [{ title: pages.supply.navLabel, url: supplyPath, kind: "Page", text: `price list fixed prices order ${products.map((p) => p.name).join(" ")}` }] : []),
+    ...(galleryPath ? [{ title: pages.gallery.navLabel, url: galleryPath, kind: "Page", text: pages.gallery.description }] : []),
+    ...(blogPath ? [{ title: pages.blog.navLabel, url: blogPath, kind: "Page", text: pages.blog.description }] : []),
   ];
+  if (blogPath) for (const post of pulsePosts()) items.push({ title: post.title, url: `${blogPath}${post.slug}/`, kind: "Post", text: post.summary });
   for (const s of await getCollection("services"))
     items.push({ title: `${s.data.title}: ${priceRange(s.data.priceFrom, s.data.priceTo)}`, url: `/services/${s.id}/`, kind: "Service", text: `${s.data.summary} price cost ${s.data.category}` });
   for (const p of await getCollection("projects"))

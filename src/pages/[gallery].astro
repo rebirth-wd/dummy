@@ -1,0 +1,64 @@
+---
+/**
+ * The gallery: photos the owner adds in the Pulse dashboard (pulse-app D72), each with an optional photo of the
+ * same place before the work. The page's address is pages.gallery.slug. Until the owner has published a photo
+ * there is no such page: getStaticPaths returns nothing.
+ */
+import Base from "../layouts/Base.astro";
+import CtaBand from "../components/CtaBand.astro";
+import PulseImage from "../components/PulseImage.astro";
+import { pages } from "../content/pages";
+import { pulseGallery } from "../lib/pulse-data";
+import { breadcrumbs } from "../lib/schema";
+
+export function getStaticPaths() {
+  return pulseGallery().length ? [{ params: { gallery: pages.gallery.slug } }] : [];
+}
+const p = pages.gallery;
+const here = `/${p.slug}/`;
+const photos = pulseGallery();
+---
+
+<Base title={p.title} description={p.description} schema={[breadcrumbs([[p.navLabel, here]])]}>
+  <div class="ds-container">
+    <header class="page-head">
+      <span class="ds-eyebrow">{p.eyebrow}</span>
+      <h1>{p.heading}</h1>
+      <p class="ds-lead">{p.lead}</p>
+    </header>
+    <ul class="owner-gallery">
+      {
+        photos.map((item, i) => (
+          <li class:list={["owner-gallery__item", { "owner-gallery__item--pair": item.before }]}>
+            <figure class="ds-card owner-gallery__figure">
+              <div class="owner-gallery__photos">
+                {item.before ? (
+                  <div class="owner-gallery__photo">
+                    <PulseImage image={item.before} />
+                    <span class="ds-badge owner-gallery__tag">{p.before}</span>
+                  </div>
+                ) : null}
+                <div class="owner-gallery__photo">
+                  <PulseImage image={item.photo} priority={i === 0} />
+                  {item.before ? <span class="ds-badge owner-gallery__tag">{p.after}</span> : null}
+                </div>
+              </div>
+              {item.caption ? <figcaption>{item.caption}</figcaption> : null}
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <CtaBand />
+</Base>
+
+<style>
+  .owner-gallery { display: grid; gap: var(--ds-space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 56rem) { .owner-gallery__item--pair { grid-column: span 2; } }
+  .owner-gallery__figure { display: grid; gap: var(--ds-space-3); margin: 0; padding: var(--ds-space-3); }
+  .owner-gallery__photos { display: grid; gap: var(--ds-space-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .owner-gallery__photo { position: relative; }
+  .owner-gallery__tag { position: absolute; inset-block-start: var(--ds-space-3); inset-inline-start: var(--ds-space-3); }
+  .owner-gallery figcaption { padding-inline: var(--ds-space-2); padding-block-end: var(--ds-space-2); font-weight: var(--ds-weight-strong); }
+</style>

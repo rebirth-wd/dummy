@@ -1,0 +1,216 @@
+{
+  "slots": {},
+  "collections": {
+    "blog": [
+      {
+        "publishedAt": "2026-11-20T02:00:00.000Z",
+        "values": {
+          "title": "A fixture post with <b>angle brackets</b> & an ampersand",
+          "slug": "fixture-post",
+          "summary": "",
+          "cover": {
+            "url": "https://images.example/cover.jpg",
+            "alt": "A cover picture for the first post"
+          },
+          "body": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "A heading inside the post"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Plain words, "
+                  },
+                  {
+                    "type": "text",
+                    "text": "bold words",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " and a "
+                  },
+                  {
+                    "type": "text",
+                    "text": "link to the quote page",
+                    "marks": [
+                      {
+                        "type": "link",
+                        "attrs": {
+                          "href": "/get-a-quote/"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ". <script>window.__fixture_xss = 1</script>"
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "First point"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Second point"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "image",
+                "attrs": {
+                  "src": "https://images.example/inside.jpg",
+                  "alt": "A picture inside the post"
+                }
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "An unsafe link is only words",
+                    "marks": [
+                      {
+                        "type": "link",
+                        "attrs": {
+                          "href": "javascript:window.__fixture_xss=1"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "script",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "window.__fixture_xss = 1"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "publishedAt": "2026-10-02T02:00:00.000Z",
+        "values": {
+          "title": "An older fixture post",
+          "slug": "fixture-post",
+          "summary": "The owner wrote this summary.",
+          "cover": null,
+          "body": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Short and plain."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "publishedAt": null,
+        "values": {
+          "title": "",
+          "slug": "",
+          "body": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "No title, so it is left out."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "gallery": [
+      {
+        "values": {
+          "caption": "A fixture room, before and after",
+          "after": {
+            "url": "https://images.example/after.jpg",
+            "alt": "The fixture room finished"
+          },
+          "before": {
+            "url": "https://images.example/before.jpg",
+            "alt": "The fixture room before work began"
+          }
+        }
+      },
+      {
+        "values": {
+          "caption": "A fixture room on its own",
+          "after": {
+            "url": "https://images.example/solo.jpg",
+            "alt": "A finished fixture room"
+          },
+          "before": null
+        }
+      },
+      {
+        "values": {
+          "caption": "No photo, so it is left out",
+          "after": null,
+          "before": null
+        }
+      }
+    ]
+  }
+}

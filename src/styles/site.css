@@ -49,6 +49,9 @@
   .gallery { display: grid; gap: var(--ds-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
   .gallery img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--ds-radius-xl); }
   .rounded img { border-radius: var(--ds-radius-xl); display: block; inline-size: 100%; block-size: auto; }
+  /* A picture the owner added in Pulse: cropped to the shape its width and height attributes give. */
+  .pulse-image { display: block; inline-size: 100%; block-size: auto; object-fit: cover; border-radius: var(--ds-radius-lg); background: var(--ds-color-surface-alt); }
+  .post-card > .pulse-image { border-radius: 0; }
 
   .filters { display: grid; gap: var(--ds-space-4); margin-block-end: var(--ds-space-6); }
   .filters fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); margin: 0; padding: 0; border: 0; }
