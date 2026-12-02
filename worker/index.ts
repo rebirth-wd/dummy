@@ -5,7 +5,7 @@
  * any other. Only if Pulse cannot take it is it emailed to the business via Resend, so an enquiry is never lost.
  * Secrets: RESEND_API_KEY, CONTACT_TO (business inbox). Var: CONTACT_FROM (verified sender).
  */
-import { dollars, findProduct, projectLabel, validateEnquiry, type Enquiry } from "../src/lib/enquiry";
+import { dollars, findProduct, projectLabel, questionOptions, validateEnquiry, type Enquiry } from "../src/lib/enquiry";
 import { quotePath, thanksPath } from "../src/lib/nav";
 import { site } from "../src/site.config";
 
@@ -86,7 +86,7 @@ export async function sendToPulse(e: Enquiry, origin: string, env: Pick<Env, "PU
   const product = e.kind === "supply" ? findProduct(e.item) : undefined;
   const body = {
     siteKey,
-    ...(product ? { kind: "supply", project: "supply-only", item: product.name, itemPrice: product.price } : { project: e.project, budget: e.budget || undefined, timing: e.timing || undefined }),
+    ...(product ? { kind: "supply", project: "supply-only", item: product.name, itemPrice: product.price } : { project: e.project, budget: e.budget || undefined, timing: e.timing || undefined, ...(Object.keys(e.answers).length ? { answers: e.answers } : {}) }),
     suburb: e.suburb || undefined,
     name: e.name,
     email: e.email,
@@ -124,6 +124,8 @@ export function buildEmail(e: Enquiry, env: Pick<Env, "CONTACT_TO" | "CONTACT_FR
       : [
           ["Asked for", "A quote"],
           ["Project", what],
+          // The business's own questions, in the order they are asked.
+          ...questionOptions.filter((q) => e.answers[q.id]).map((q) => [q.label, e.answers[q.id]!]),
           ...(e.budget ? [["Budget", e.budget]] : []),
           ["Start", e.timing || "Not given"],
         ]) as Array<[string, string]>),
