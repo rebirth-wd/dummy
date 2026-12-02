@@ -7,8 +7,9 @@
  * - `collections`: lists the owner edits (each entry has the fields named here).
  * - `slots`: single values the owner edits.
  *
- * Only declare what the pages really show: `faqs` is read by content.config.ts, `banner` by Base.astro and `phone`
- * and `hours` by src/lib/contact.ts (all through src/lib/pulse-data.ts). Declaring something no page reads gives the owner a box that changes nothing.
+ * Only declare what the pages really show: `faqs` is read by content.config.ts, `banner` by Base.astro, `phone`
+ * and `hours` by src/lib/contact.ts, `blog` by the pages under src/pages/[blog]/ and `gallery` by
+ * src/pages/[gallery].astro (all through src/lib/pulse-data.ts). Remove `blog` or `gallery` for a client without one. Declaring something no page reads gives the owner a box that changes nothing.
  * The shape is `SiteConfig` in @rebirth-wd/shared; Pulse checks it when the site is deployed.
  */
 import { faqTopics } from "./options";
@@ -27,6 +28,30 @@ export const pulseConfig = {
         { key: "answer", label: "Answer", type: "longtext", required: true, max: 1200 },
         { key: "topic", label: "Section", type: "select", required: true, options: faqTopics.map((t) => ({ value: t, label: t })) },
         { key: "home", label: "Also show on the home page", type: "boolean" },
+      ],
+    },
+    {
+      key: "blog",
+      label: { one: "Blog post", many: "Blog" },
+      order: "newest",
+      max: 100,
+      fields: [
+        { key: "title", label: "Title", type: "text", required: true, max: 120 },
+        { key: "slug", label: "Page address", type: "slug" },
+        { key: "summary", label: "Summary", type: "longtext", max: 300, help: "One or two sentences for the list of posts and for search engines. Leave empty to use the start of the post." },
+        { key: "cover", label: "Cover picture", type: "image" },
+        { key: "body", label: "Post", type: "richtext", required: true },
+      ],
+    },
+    {
+      key: "gallery",
+      label: { one: "Photo", many: "Gallery" },
+      order: "manual",
+      max: 60,
+      fields: [
+        { key: "caption", label: "Caption", type: "text", required: true, max: 120 },
+        { key: "after", label: "Photo", type: "image", required: true },
+        { key: "before", label: "Before photo", type: "image", help: "Add one to show the same place before and after." },
       ],
     },
   ],

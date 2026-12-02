@@ -1,0 +1,64 @@
+---
+/**
+ * The blog: posts the owner writes in the Pulse dashboard (pulse-app D73). The page's address is pages.blog.slug.
+ * Until the owner has published a post there is no such page: getStaticPaths returns nothing.
+ */
+import Base from "../../layouts/Base.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import PulseImage from "../../components/PulseImage.astro";
+import { pages } from "../../content/pages";
+import { fill, fullDate, isoDate } from "../../lib/format";
+import { pulsePosts } from "../../lib/pulse-data";
+import { breadcrumbs } from "../../lib/schema";
+
+export function getStaticPaths() {
+  return pulsePosts().length ? [{ params: { blog: pages.blog.slug } }] : [];
+}
+const p = pages.blog;
+const here = `/${p.slug}/`;
+const posts = pulsePosts();
+---
+
+<Base title={p.title} description={p.description} schema={[breadcrumbs([[p.navLabel, here]])]}>
+  <div class="ds-container">
+    <header class="page-head">
+      <span class="ds-eyebrow">{p.eyebrow}</span>
+      <h1>{p.heading}</h1>
+      <p class="ds-lead">{p.lead}</p>
+    </header>
+    <ul class="post-list">
+      {
+        posts.map((post, i) => (
+          <li class="ds-card post-card">
+            {post.cover ? <PulseImage image={post.cover} ratio={16 / 9} priority={i === 0} /> : null}
+            <div class="post-card__text">
+              <h2>
+                <a href={`${here}${post.slug}/`}>{post.title}</a>
+              </h2>
+              {post.date ? (
+                <p class="ds-hint">
+                  <time datetime={isoDate(post.date)}>{fill(p.published, { date: fullDate(post.date) })}</time>
+                </p>
+              ) : null}
+              <p>{post.summary}</p>
+              <a class="link-arrow" href={`${here}${post.slug}/`}>
+                {p.read} <span class="ds-visually-hidden">({post.title})</span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <CtaBand />
+</Base>
+
+<style>
+  .post-list { display: grid; gap: var(--ds-space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+  .post-card { display: grid; align-content: start; overflow: hidden; padding: 0; }
+  .post-card__text { display: grid; gap: var(--ds-space-3); padding: var(--ds-space-5); }
+  .post-card__text > * { margin: 0; }
+  .post-card h2 { font-size: var(--ds-text-2); line-height: var(--ds-leading-tight); text-wrap: balance; }
+  .post-card h2 a { color: inherit; text-decoration: none; }
+  .post-card h2 a:hover { text-decoration: underline; }
+</style>

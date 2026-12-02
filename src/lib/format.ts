@@ -19,3 +19,7 @@ export const fill = (template: string, values: Record<string, string>) =>
     if (!(key in values)) throw new Error(`Unknown placeholder {${key}} in "${template}"`);
     return values[key]!;
   });
+/** 3 March 2026, in the business's time zone. */
+export const fullDate = (d: Date) => d.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: site.region.timeZone });
+/** 2026-03-03 in the business's time zone, for a <time> element. */
+export const isoDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: site.region.timeZone });

@@ -1,0 +1,66 @@
+---
+/**
+ * One blog post from Pulse (pulse-app D73). The text arrives as a tree of plain parts and is written out by
+ * src/lib/rich-text.ts with every character escaped, which is why set:html is safe here and nowhere else.
+ */
+import Base from "../../layouts/Base.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import PulseImage from "../../components/PulseImage.astro";
+import { pages } from "../../content/pages";
+import { fill, fullDate, isoDate } from "../../lib/format";
+import { pulsePosts, type PulsePost } from "../../lib/pulse-data";
+import { breadcrumbs, businessId } from "../../lib/schema";
+import { site } from "../../site.config";
+
+export function getStaticPaths() {
+  return pulsePosts().map((post) => ({ params: { blog: pages.blog.slug, post: post.slug }, props: { post } }));
+}
+interface Props {
+  post: PulsePost;
+}
+const { post } = Astro.props;
+const p = pages.blog;
+const list = `/${p.slug}/`;
+const url = `${list}${post.slug}/`;
+const article = {
+  "@type": "BlogPosting",
+  headline: post.title,
+  description: post.summary,
+  mainEntityOfPage: new URL(url, site.url).toString(),
+  ...(post.date ? { datePublished: post.date.toISOString() } : {}),
+  ...(post.cover ? { image: post.cover.url } : {}),
+  publisher: { "@id": businessId },
+};
+---
+
+<Base title={post.title} description={post.summary} type="article" image={post.cover?.url} schema={[breadcrumbs([[p.navLabel, list], [post.title, url]]), article]}>
+  <article class="ds-container">
+    <header class="page-head">
+      <a class="link-arrow" href={list}>{p.all}</a>
+      <h1>{post.title}</h1>
+      {
+        post.date ? (
+          <p class="ds-hint">
+            <time datetime={isoDate(post.date)}>{fill(p.published, { date: fullDate(post.date) })}</time>
+          </p>
+        ) : null
+      }
+    </header>
+    {
+      post.cover ? (
+        <figure class="rounded photo-figure">
+          <PulseImage image={post.cover} ratio={16 / 9} priority />
+        </figure>
+      ) : null
+    }
+    <div class="ds-section ds-prose post-body" set:html={post.html} />
+  </article>
+  <CtaBand />
+</Base>
+
+<style is:global>
+  .post-body img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--ds-radius-xl); margin-block: var(--ds-space-5); }
+  .post-body blockquote { margin-inline: 0; padding-inline-start: var(--ds-space-5); border-inline-start: 3px solid var(--ds-color-border-strong); color: var(--ds-color-text-muted); }
+  .post-body hr { border: 0; border-block-start: 1px solid var(--ds-color-border); margin-block: var(--ds-space-6); }
+  .post-body { overflow-wrap: anywhere; }
+</style>
