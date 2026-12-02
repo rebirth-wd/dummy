@@ -1,11 +1,11 @@
 # Old URL -> new URL. Applied by Cloudflare Workers static assets (dist/_redirects). Default status 301.
 # A client rebuild lists its old site's URLs here so search rankings and bookmarks carry over.
 - from: /contact
-  to: /get-a-price/
+  to: /get-a-quote/
 - from: /contact-us
-  to: /get-a-price/
+  to: /get-a-quote/
 - from: /quote
-  to: /get-a-price/
+  to: /get-a-quote/
 - from: /gallery
   to: /projects/
 - from: /our-work
@@ -16,3 +16,8 @@
   to: /services/bathrooms/
 - from: /about-us
   to: /about/
+# "Get a price" became "Get a quote" (pulse-app D66).
+- from: /get-a-price
+  to: /get-a-quote/
+- from: /get-a-price/thanks
+  to: /get-a-quote/thanks/

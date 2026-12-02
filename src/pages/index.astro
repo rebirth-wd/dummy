@@ -13,6 +13,8 @@ import Icon from "../components/Icon.astro";
 import { pages } from "../content/pages";
 import { enquiryOptions } from "../content/options";
 import { titleCase } from "../lib/format";
+import { quotePath } from "../lib/nav";
+import TwoPaths from "../components/TwoPaths.astro";
 
 const p = pages.home;
 const services = (await getCollection("services")).sort((a, b) => a.data.order - b.data.order);
@@ -39,7 +41,7 @@ const quick = [
         <h2 id="quick-start">{p.quickStart.heading}</h2>
         <p class="ds-hint">{p.quickStart.hint}</p>
         <ul class="ds-choices" aria-labelledby="quick-start">
-          {quick.map((q) => <li><a class="ds-chip" href={`/get-a-price/?project=${q.value}`}>{q.label}</a></li>)}
+          {quick.map((q) => <li><a class="ds-chip" href={`${quotePath}?project=${q.value}`} data-pulse-open="quote" data-pulse-project={q.value}>{q.label}</a></li>)}
         </ul>
       </div>
       <ul class="ds-trust">
@@ -69,6 +71,8 @@ const quick = [
       }
     </div>
   </section>
+
+  <TwoPaths />
 
   <section class="ds-section ds-container" aria-labelledby="services-title">
     <SectionHead eyebrow={p.services.eyebrow} heading={p.services.heading} lead={p.services.lead} id="services-title" />

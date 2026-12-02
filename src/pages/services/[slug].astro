@@ -9,6 +9,7 @@ import { pages } from "../../content/pages";
 import { breadcrumbs } from "../../lib/schema";
 import { site } from "../../site.config";
 import { fill, priceRange } from "../../lib/format";
+import { quotePath } from "../../lib/nav";
 
 export async function getStaticPaths() {
   const services = await getCollection("services");
@@ -57,7 +58,7 @@ const schema = [
           <div><dt>Typical price</dt><dd class="price">{priceRange(d.priceFrom, d.priceTo)}</dd></div>
           <div><dt>Time on site</dt><dd>{d.duration}</dd></div>
         </dl>
-        <a class="ds-button" href={`/get-a-price/?project=${d.category}`}>Get a price range</a>
+        <a class="ds-button" href={`${quotePath}?project=${d.category}`} data-pulse-open="quote" data-pulse-project={d.category}>{pages.cta.primary}</a>
       </aside>
     </div>
   </div>

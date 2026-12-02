@@ -22,14 +22,14 @@ test("axe: open FAQ answers, search palette and form errors", async ({ page }) =
   await page.keyboard.type(pages.services.title.slice(0, 4));
   expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
 
-  await page.goto("/get-a-price/");
-  await page.getByRole("button", { name: pages.getAPrice.submit }).click();
+  await page.goto("/get-a-quote/");
+  await page.getByRole("button", { name: pages.quote.submit }).click();
   await expect(page.locator("[data-form-error]")).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
 });
 
 test("interactive targets are at least 24x24 px (WCAG 2.5.8)", async ({ page }) => {
-  for (const path of ["/", "/projects/", "/get-a-price/"]) {
+  for (const path of ["/", "/projects/", "/get-a-quote/"]) {
     await page.goto(path);
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("a, button, input, select, textarea, summary")]

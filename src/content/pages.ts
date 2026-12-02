@@ -11,12 +11,12 @@ export const pages = {
     eyebrow: "Kitchens + bathrooms · Brisbane",
     heading: ["Love cooking in it.", "Love soaking in it."],
     lead: "Bright, practical rooms designed for Queensland living, built by one crew from demolition to the last grout line.",
-    quickStart: { heading: "What's the project?", hint: "Pick one to get a ballpark price in about a minute." },
-    /** The enquiry form at the foot of the home page. The same form is on Get a price; there is no other contact form. */
+    quickStart: { heading: "What's the project?", hint: "Pick one and answer a few quick questions. We come back with a fixed quote." },
+    /** The enquiry form at the foot of the home page. The same form is on Get a quote; there is no other contact form. */
     enquiry: {
-      eyebrow: "Get a price",
+      eyebrow: "Get a quote",
       heading: "Tell us about your project",
-      lead: "A few quick questions, then a ballpark price range from similar jobs. We reply within one business day.",
+      lead: "A few quick questions about the job, then your details. We reply within one business day to book a look at the space.",
     },
     trust: [
       { strong: "4.9★", text: "from 212 Google reviews (sample)" },
@@ -29,7 +29,7 @@ export const pages = {
       eyebrow: "How it works",
       heading: "From first chat to handover",
       steps: [
-        { title: "Ballpark price", text: "Answer a few questions online and see a price range from similar jobs. Takes about a minute." },
+        { title: "Tell us the job", text: "Answer a few quick questions online. We call within one business day to book a time to see the space." },
         { title: "Design consult", text: "Mia visits, measures and talks through how you use the room. Then 3D renders and samples." },
         { title: "Fixed quote", text: "A line-by-line, fixed-price contract. Joinery and stone are made before we start." },
         { title: "Build and handover", text: "One site lead, Friday photo updates, a spotless site, and a 6-year warranty." },
@@ -103,12 +103,51 @@ export const pages = {
     heading: "Questions and answers",
     lead: "Straight answers about cost, timing and what to expect. Can't find yours? Call us or ask in the enquiry form.",
   },
-  getAPrice: {
-    title: "Get a price range",
-    description: "Tell us about your kitchen or bathroom project and get a ballpark price range from Calder + Vale. No obligation.",
-    eyebrow: "Get a price",
-    heading: "Get a price range",
-    lead: "Tell us a little about the project. We reply within one business day with a ballpark range from similar jobs, and book a free consult if you would like one.",
+  /** The two ways to work with the business, shown on the home page and on Get a quote. Hidden with no products. */
+  paths: {
+    eyebrow: "Two ways to work with us",
+    heading: "We fit it, or you do",
+    quote: {
+      title: "Design and install",
+      text: "We measure, design, build and fit the room. You get a fixed, line-by-line quote once we have seen the space.",
+      cta: "Get a quote",
+    },
+    supply: {
+      title: "Supply only",
+      text: "Buy our cabinets and vanities at the listed price and fit them yourself, or with your own trades.",
+      cta: "See the price list",
+    },
+  },
+  /** The supply-only price list (products.ts). `slug` is the page's address, `navLabel` its name in the menu. */
+  supply: {
+    slug: "supply-only",
+    navLabel: "Supply only",
+    title: "Supply-only cabinets and vanities at fixed prices",
+    description: "Flat-pack kitchens, laundry cabinets and assembled vanities from Calder + Vale at fixed prices. Order online and fit them yourself.",
+    eyebrow: "Supply only",
+    heading: "Fixed prices, fitted by you",
+    lead: "The same cabinets and vanities we fit ourselves, at one listed price each. Order here, then install them yourself or with your own trades.",
+    /** Under the list: what the prices cover. Say plainly if the prices are examples. */
+    note: "Prices include GST. Delivery and installation are not included. Demo prices for a fictional business.",
+    includes: "What you get",
+    /** {name} is the product's name. */
+    order: "Order this",
+    form: {
+      heading: "Send an order request",
+      lead: "Pick what you want and tell us where it is going. Nothing is charged now: we confirm stock, delivery and payment with you first.",
+      item: "What would you like to order?",
+      messageHint: "Optional. How many, colour, delivery or pick-up.",
+      submit: "Send my order request",
+    },
+    /** Sends the visitor the other way. */
+    quote: { heading: "Rather have it fitted?", text: "We design, build and install too, with a fixed quote once we have seen the space.", cta: "Get a quote" },
+  },
+  quote: {
+    title: "Get a quote",
+    description: "Tell Calder + Vale about your kitchen or bathroom project and get a fixed, line-by-line quote. No obligation.",
+    eyebrow: "Get a quote",
+    heading: "Get a quote",
+    lead: "Answer a few quick questions about the job. We reply within one business day to book a time to see the space, then send a fixed, line-by-line quote.",
     aside: {
       heading: "Prefer to talk?",
       text: "Call us during business hours. We are on the tools, so if we miss you we call back the same day.",
@@ -118,8 +157,6 @@ export const pages = {
     form: {
       project: "What's the project?",
       messageHint: "Optional. Size of the room, what you want to change, links to ideas.",
-      /** {project} is the chosen project in lower case, {range} its price range. */
-      estimate: "Ballpark for a {project}: {range}, based on our recent Brisbane jobs.",
     },
     submit: "Send my enquiry",
     success: { heading: "Thanks, we have your enquiry", text: "We reply within one business day, usually sooner. If it is urgent, give us a call." },
@@ -150,7 +187,9 @@ export const pages = {
   },
   cta: {
     heading: "Ready when you are",
-    text: "Get a ballpark price in about a minute. No obligation, no sales calls.",
-    primary: "Get a price range",
+    text: "Tell us about the job in about a minute. No obligation, no sales calls.",
+    primary: "Get a quote",
+    /** The button fixed to the corner of every page that opens the enquiry form. Empty string for no button. */
+    launcher: "Get a quote",
   },
 } as const;

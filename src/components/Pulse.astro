@@ -4,11 +4,33 @@
  * defines <pulse-enquiry> and <pulse-consent> (the privacy-choices banner, shown only when Pulse has it
  * switched on for this site; left out entirely when site.pulseConsentBanner is false, so no visitor asks Pulse
  * about it). Bundled from npm, so it is first-party JS. Off when site.pulseSiteKey is empty.
+ *
+ * The enquiry window (pulse-app D66): one floating <pulse-enquiry> per page. Any link with `data-pulse-open`
+ * opens the guided form in a window over the page instead of following the link; the link itself still goes to
+ * the page with the plain form, which is what happens without JavaScript or when Pulse cannot be reached.
+ * `data-pulse-open="quote"` or `"supply"` picks the path, `data-pulse-project` / `data-pulse-item` answer the
+ * next question. It asks Pulse for nothing until a visitor opens it.
  */
 import { site } from "../site.config";
+import { pages } from "../content/pages";
+import { supplyItems } from "../lib/enquiry";
+import { quotePath } from "../lib/nav";
 ---
 
 {site.pulseSiteKey && site.pulseConsentBanner && <pulse-consent site-key={site.pulseSiteKey} api-base={site.pulseApiBase} />}
+{
+  site.pulseSiteKey && (
+    <pulse-enquiry
+      id="enquiry-window"
+      floating
+      site-key={site.pulseSiteKey}
+      api-base={site.pulseApiBase}
+      launcher={pages.cta.launcher || undefined}
+      fallback-href={quotePath}
+      items={supplyItems.length ? JSON.stringify(supplyItems) : undefined}
+    />
+  )
+}
 {
   site.pulseSiteKey && (
     <script>
