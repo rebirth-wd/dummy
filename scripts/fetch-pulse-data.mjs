@@ -54,12 +54,13 @@ async function getJson(url, fetchImpl) {
   }
 }
 
-const dataUrl = ({ apiUrl, siteKey }) => `${apiUrl}/v1/site-data?key=${encodeURIComponent(siteKey)}`;
+/** `fresh` skips Pulse's five-minute cache: a build must use what was published a moment ago ("Publish now", pulse-app D70). */
+const dataUrl = ({ apiUrl, siteKey }, fresh = false) => `${apiUrl}/v1/site-data?key=${encodeURIComponent(siteKey)}${fresh ? "&fresh=1" : ""}`;
 
 /** Where the answer came from: "api", "live" (the site as deployed now), "kept" (file left alone) or "off" (no site key). */
 export async function refresh({ apiUrl, siteUrl, siteKey, file, fetchImpl = fetch }) {
   if (!siteKey || !apiUrl) return { source: "off", data: null };
-  let data = readData(await getJson(dataUrl({ apiUrl, siteKey }), fetchImpl));
+  let data = readData(await getJson(dataUrl({ apiUrl, siteKey }, true), fetchImpl));
   let source = "api";
   if (!data) {
     data = readData(await getJson(`${siteUrl}/pulse-data.json`, fetchImpl));

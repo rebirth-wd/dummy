@@ -1,5 +1,6 @@
 /** schema.org JSON-LD builders. Everything comes from site.config.ts and content, never hard-coded. */
 import { getCollection } from "astro:content";
+import { phone, structuredHours } from "./contact";
 import { site } from "../site.config";
 import { pages } from "../content/pages";
 import { fill } from "./format";
@@ -17,7 +18,7 @@ export async function localBusiness(image: string): Promise<Thing> {
     legalName: site.legalName,
     description: `${site.tagline}. ${site.description}`,
     url: `${site.url}/`,
-    telephone: site.phone.tel,
+    telephone: phone.tel,
     email: site.email,
     priceRange: site.priceRange,
     image,
@@ -30,7 +31,7 @@ export async function localBusiness(image: string): Promise<Thing> {
       addressCountry: site.address.country,
     },
     geo: { "@type": "GeoCoordinates", latitude: site.geo.latitude, longitude: site.geo.longitude },
-    openingHoursSpecification: site.hours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
+    openingHoursSpecification: structuredHours.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
     areaServed: suburbs.map((s) => ({ "@type": "Place", name: `${s.data.name}, ${site.region.areaSuffix}` })),
     hasOfferCatalog: {
       "@type": "OfferCatalog",

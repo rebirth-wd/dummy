@@ -1,4 +1,5 @@
 ---
+import { phone } from "../lib/contact";
 import { getEntry, render } from "astro:content";
 import Base from "../layouts/Base.astro";
 import { pages } from "../content/pages";
@@ -17,7 +18,7 @@ const { Content } = await render(doc);
       <Content />
       <p>
         {site.legalName}<br />
-        <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={`tel:${site.phone.tel}`}>{site.phone.display}</a>
+        <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={`tel:${phone.tel}`}>{phone.display}</a>
       </p>
     </div>
   </div>

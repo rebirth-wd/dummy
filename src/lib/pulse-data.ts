@@ -17,6 +17,32 @@ const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slic
 /** The banner line for every page, or "" for none. */
 export const bannerText = (d: PulseData = pulseData) => text(d.slots?.banner, 160);
 
+/**
+ * The phone number to show and to dial. The owner's, when they have saved one in Pulse; otherwise the fallback from
+ * site.config.ts. The number to dial is the owner's text with everything but digits and a leading + removed.
+ */
+export function phoneNumber(fallback: { display: string; tel: string }, d: PulseData = pulseData): { display: string; tel: string } {
+  const display = text(d.slots?.phone, 40);
+  const tel = display.replace(/(?!^\+)\D/g, "");
+  return tel.replace("+", "").length >= 6 ? { display, tel } : { display: fallback.display, tel: fallback.tel };
+}
+
+/**
+ * Opening hours as lines to show: the owner's (one per line in Pulse), or null when they have saved none and the
+ * site's own hours in site.config.ts apply. Owner's hours are free text, so they are shown but not sent to search
+ * engines as structured hours.
+ */
+export function ownerHours(d: PulseData = pulseData): string[] | null {
+  const raw = d.slots?.hours;
+  if (typeof raw !== "string") return null;
+  const lines = raw
+    .split(/\r?\n/)
+    .map((l) => l.trim().slice(0, 80))
+    .filter(Boolean)
+    .slice(0, 10);
+  return lines.length ? lines : null;
+}
+
 export interface PulseFaq {
   id: string;
   question: string;
