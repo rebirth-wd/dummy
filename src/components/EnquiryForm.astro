@@ -1,34 +1,54 @@
 ---
 /**
- * The site's one enquiry form (D6, pulse-app D63), used on the home page and on Get a price. There is no separate
- * contact form. With site.pulseSiteKey set, the Pulse widget (@rebirth-wd/pulse-widget, defined in Pulse.astro)
- * turns this mount point into the one-question flow that feeds the business's enquiry tracker.
+ * The site's one enquiry form (D6, pulse-app D63, D66), used on the home page, on Get a quote and, as an order
+ * form, on the supply-only price list. There is no separate contact form. With site.pulseSiteKey set, the Pulse
+ * widget (@rebirth-wd/pulse-widget, defined in Pulse.astro) turns this mount point into the guided,
+ * one-question-at-a-time form that feeds the business's enquiry tracker.
  * The plain HTML form inside is only the fallback: it is what shows without JavaScript, while the widget loads and
  * if Pulse cannot be reached. It posts to the site's own /api/contact, which sends it into Pulse too.
+ *
+ * `path="supply"`: an order for one listed item (products.ts) at its fixed price, instead of a quote for a job.
  */
-import { getCollection } from "astro:content";
 import { site } from "../site.config";
 import { pages } from "../content/pages";
-import { budgetOptions, isRequired, projectOptions, timingOptions } from "../lib/enquiry";
-import { fill } from "../lib/format";
-import { priceRange } from "../lib/format";
-const c = pages.getAPrice;
-const must = { budget: isRequired("budget"), timing: isRequired("timing"), suburb: isRequired("suburb"), phone: isRequired("phone") };
-const services = await getCollection("services");
-// Ballpark shown under the project choice: the matching service's range, or the sum of several (options.ts `sumOf`).
-const ranges: Record<string, string> = {};
-for (const o of projectOptions) {
-  const parts = (o.sumOf ?? [o.value]).map((cat) => services.find((s) => s.data.category === cat));
-  if (parts.every((s) => s !== undefined)) ranges[o.value] = priceRange(parts.reduce((n, s) => n + s.data.priceFrom, 0), parts.reduce((n, s) => n + s.data.priceTo, 0));
+import { thanksPath } from "../lib/nav";
+import { products } from "../content/products";
+import { budgetOptions, dollars, isRequired, projectOptions, supplyItems, timingOptions } from "../lib/enquiry";
+interface Props {
+  path?: "quote" | "supply";
 }
-// One finished sentence per project, so the browser script needs no copy of its own.
-const estimates = Object.fromEntries(Object.entries(ranges).map(([value, range]) => [value, fill(c.form.estimate, { project: projectOptions.find((o) => o.value === value)!.label.toLowerCase(), range })]));
+const supply = Astro.props.path === "supply" && products.length > 0;
+const c = pages.quote;
+const order = pages.supply.form;
+const must = { budget: isRequired("budget"), timing: isRequired("timing"), suburb: isRequired("suburb"), phone: isRequired("phone") };
 ---
 
-<pulse-enquiry id="enquiry" site-key={site.pulseSiteKey || undefined} api-base={site.pulseSiteKey ? site.pulseApiBase : undefined}>
-  <form class="ds-card form-card" method="post" action={site.contactEndpoint} data-enquiry-form data-estimates={JSON.stringify(estimates)} data-error-text={c.error}>
+<pulse-enquiry
+  id="enquiry"
+  site-key={site.pulseSiteKey || undefined}
+  api-base={site.pulseSiteKey ? site.pulseApiBase : undefined}
+  path={supply ? "supply" : "quote"}
+  items={supply ? JSON.stringify(supplyItems) : undefined}
+>
+  <form class="ds-card form-card" method="post" action={site.contactEndpoint} data-enquiry-form data-error-text={c.error} data-thanks={thanksPath}>
     <div class="ds-alert ds-alert--danger" role="alert" tabindex="-1" data-form-error hidden></div>
+    <input type="hidden" name="kind" value={supply ? "supply" : "quote"} />
 
+    {
+      supply && (
+        <div class="ds-field">
+          <label class="ds-label" for="item">{order.item} <span aria-hidden="true">*</span></label>
+          <select class="ds-input" id="item" name="item" required aria-describedby="item-error">
+            <option value="">Choose one</option>
+            {products.map((p) => <option value={p.id}>{p.name}: {dollars(p.price)}</option>)}
+          </select>
+          <p class="ds-error" id="item-error" data-error-for="item" hidden></p>
+        </div>
+      )
+    }
+
+    {
+      !supply && (
     <fieldset class="ds-fieldset" aria-describedby="project-error">
       <legend>{c.form.project} <span aria-hidden="true">*</span></legend>
       <div class="ds-choices">
@@ -42,30 +62,43 @@ const estimates = Object.fromEntries(Object.entries(ranges).map(([value, range])
         }
       </div>
       <p class="ds-error" id="project-error" data-error-for="project" hidden></p>
-      <p class="ds-alert ds-alert--success estimate" aria-live="polite" data-estimate hidden></p>
     </fieldset>
+      )
+    }
 
-    <div class="form-row">
-      <div class="ds-field">
-        <label class="ds-label" for="budget">Budget {must.budget && <span aria-hidden="true">*</span>}</label>
-        <select class="ds-input" id="budget" name="budget" required={must.budget} aria-describedby="budget-error">
-          <option value="">{must.budget ? "Choose one" : "Choose one (optional)"}</option>
-          {budgetOptions.map((b) => <option>{b}</option>)}
-        </select>
-        <p class="ds-error" id="budget-error" data-error-for="budget" hidden></p>
-      </div>
-      <div class="ds-field">
-        <label class="ds-label" for="timing">When would you like to start? {must.timing && <span aria-hidden="true">*</span>}</label>
-        <select class="ds-input" id="timing" name="timing" required={must.timing} aria-describedby="timing-error">
-          <option value="">{must.timing ? "Choose one" : "Choose one (optional)"}</option>
-          {timingOptions.map((t) => <option>{t}</option>)}
-        </select>
-        <p class="ds-error" id="timing-error" data-error-for="timing" hidden></p>
-      </div>
-    </div>
+    {
+      !supply && (budgetOptions.length > 0 || timingOptions.length > 0) && (
+        <div class="form-row">
+          {
+            budgetOptions.length > 0 && (
+              <div class="ds-field">
+                <label class="ds-label" for="budget">Budget {must.budget && <span aria-hidden="true">*</span>}</label>
+                <select class="ds-input" id="budget" name="budget" required={must.budget} aria-describedby="budget-error">
+                  <option value="">{must.budget ? "Choose one" : "Choose one (optional)"}</option>
+                  {budgetOptions.map((b) => <option>{b}</option>)}
+                </select>
+                <p class="ds-error" id="budget-error" data-error-for="budget" hidden></p>
+              </div>
+            )
+          }
+          {
+            timingOptions.length > 0 && (
+              <div class="ds-field">
+                <label class="ds-label" for="timing">When would you like to start? {must.timing && <span aria-hidden="true">*</span>}</label>
+                <select class="ds-input" id="timing" name="timing" required={must.timing} aria-describedby="timing-error">
+                  <option value="">{must.timing ? "Choose one" : "Choose one (optional)"}</option>
+                  {timingOptions.map((t) => <option>{t}</option>)}
+                </select>
+                <p class="ds-error" id="timing-error" data-error-for="timing" hidden></p>
+              </div>
+            )
+          }
+        </div>
+      )
+    }
 
     <div class="ds-field">
-      <label class="ds-label" for="suburb">Suburb {must.suburb && <span aria-hidden="true">*</span>}</label>
+      <label class="ds-label" for="suburb">{supply ? "Suburb it is going to" : "Suburb"} {must.suburb && <span aria-hidden="true">*</span>}</label>
       <input class="ds-input" id="suburb" name="suburb" autocomplete="address-level2" enterkeyhint="next" required={must.suburb} aria-describedby="suburb-error" />
       <p class="ds-error" id="suburb-error" data-error-for="suburb" hidden></p>
     </div>
@@ -93,7 +126,7 @@ const estimates = Object.fromEntries(Object.entries(ranges).map(([value, range])
     <div class="ds-field">
       <label class="ds-label" for="message">Anything else we should know?</label>
       <textarea class="ds-input" id="message" name="message" rows="4" aria-describedby="message-hint"></textarea>
-      <p class="ds-hint" id="message-hint">{c.form.messageHint}</p>
+      <p class="ds-hint" id="message-hint">{supply ? order.messageHint : c.form.messageHint}</p>
     </div>
 
     <div class="honeypot" aria-hidden="true">
@@ -113,7 +146,7 @@ const estimates = Object.fromEntries(Object.entries(ranges).map(([value, range])
     </div>
 
     <div>
-      <button class="ds-button" type="submit" data-submit>{c.submit}</button>
+      <button class="ds-button" type="submit" data-submit>{supply ? order.submit : c.submit}</button>
     </div>
   </form>
 </pulse-enquiry>
@@ -125,25 +158,18 @@ const estimates = Object.fromEntries(Object.entries(ranges).map(([value, range])
   const form = document.querySelector<HTMLFormElement>("[data-enquiry-form]");
   if (form) {
     form.noValidate = true; // JS validates inline; without JS the browser's native validation runs.
-    const estimates = JSON.parse(form.dataset.estimates ?? "{}") as Record<string, string>;
-    const estimate = form.querySelector<HTMLElement>("[data-estimate]")!;
     const summary = form.querySelector<HTMLElement>("[data-form-error]")!;
     const submit = form.querySelector<HTMLButtonElement>("[data-submit]")!;
     const submitLabel = submit.textContent;
 
-    const showEstimate = () => {
-      const v = (form.querySelector<HTMLInputElement>('input[name="project"]:checked') ?? { value: "" }).value;
-      estimate.hidden = !estimates[v];
-      if (estimates[v]) estimate.textContent = estimates[v];
-    };
-
-    const preset = new URL(location.href).searchParams.get("project");
-    const presetInput = preset ? form.querySelector<HTMLInputElement>(`input[name="project"][value="${CSS.escape(preset)}"]`) : null;
-    if (presetInput) presetInput.checked = true;
-    showEstimate();
-    form.addEventListener("change", (e) => {
-      if ((e.target as HTMLInputElement).name === "project") showEstimate();
-    });
+    // Links such as ?project=kitchen or ?item=vanity-900 answer the first question for the visitor.
+    const params = new URL(location.href).searchParams;
+    const project = params.get("project");
+    const projectInput = project ? form.querySelector<HTMLInputElement>(`input[name="project"][value="${CSS.escape(project)}"]`) : null;
+    if (projectInput) projectInput.checked = true;
+    const item = params.get("item");
+    const itemSelect = form.querySelector<HTMLSelectElement>('select[name="item"]');
+    if (item && itemSelect && [...itemSelect.options].some((opt) => opt.value === item)) itemSelect.value = item;
 
     const showErrors = (errors: FieldErrors) => {
       for (const p of form.querySelectorAll<HTMLElement>("[data-error-for]")) {
@@ -176,7 +202,7 @@ const estimates = Object.fromEntries(Object.entries(ranges).map(([value, range])
         const res = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { accept: "application/json" } });
         const body = (await res.json().catch(() => ({}))) as { ok?: boolean; redirect?: string; errors?: FieldErrors };
         if (res.ok && body.ok) {
-          location.assign(body.redirect ?? "/get-a-price/thanks/");
+          location.assign(body.redirect ?? form.dataset.thanks!);
           return;
         }
         if (body.errors) showErrors(body.errors);

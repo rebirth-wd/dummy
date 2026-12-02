@@ -4,6 +4,7 @@
  * the Pulse widget takes the form's place and the Worker posts what this form collects into Pulse.
  */
 import { enquiryOptions } from "../content/options";
+import { products } from "../content/products";
 
 /** The choices are content (src/content/options.ts). */
 export const projectOptions = enquiryOptions.projects;
@@ -13,7 +14,17 @@ export const timingOptions = enquiryOptions.timings;
 export const isRequired = (field: "budget" | "timing" | "suburb" | "phone") =>
   enquiryOptions.required.includes(field) && (field === "budget" ? budgetOptions.length > 0 : field === "timing" ? timingOptions.length > 0 : true);
 
+/** $6,900 */
+export const dollars = (n: number) => "$" + n.toLocaleString("en-AU");
+/** The price list as the Pulse form takes it (`items` on <pulse-enquiry>): what a lead records for an order. */
+export const supplyItems = products.map((p) => ({ value: p.id, label: p.name, price: p.price }));
+export const findProduct = (id: string) => products.find((p) => p.id === id);
+
 export interface Enquiry {
+  /** Which way in: a quote for a job, or an order for a listed item at its fixed price (pulse-app D66). */
+  kind: "quote" | "supply";
+  /** A product id (products.ts) when `kind` is "supply". */
+  item: string;
   project: string;
   budget: string;
   timing: string;
@@ -33,7 +44,10 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Validates raw form values. Returns either clean data or field errors (messages are shown to the visitor). */
 export function validateEnquiry(raw: Record<string, unknown>): { ok: true; data: Enquiry } | { ok: false; errors: FieldErrors } {
+  const supply = raw.kind === "supply" && products.length > 0;
   const data: Enquiry = {
+    kind: supply ? "supply" : "quote",
+    item: supply ? str(raw.item, 60) : "",
     project: str(raw.project, 40),
     budget: str(raw.budget, 40),
     timing: str(raw.timing, 40),
@@ -46,9 +60,15 @@ export function validateEnquiry(raw: Record<string, unknown>): { ok: true; data:
     page: str(raw.page, 200),
   };
   const errors: FieldErrors = {};
-  if (!projectOptions.some((o) => o.value === data.project)) errors.project = "Choose the type of project.";
-  if (data.budget ? !budgetOptions.includes(data.budget) : isRequired("budget")) errors.budget = data.budget ? "Choose a budget from the list." : "Choose a budget.";
-  if (data.timing ? !timingOptions.includes(data.timing) : isRequired("timing")) errors.timing = data.timing ? "Choose a timeframe from the list." : "Choose when you would like to start.";
+  if (supply) {
+    // An order is for one listed item. It is not asked what the project is, what it might cost or when it starts.
+    if (!findProduct(data.item)) errors.item = "Choose what you would like to order.";
+    data.project = data.budget = data.timing = "";
+  } else {
+    if (!projectOptions.some((o) => o.value === data.project)) errors.project = "Choose the type of project.";
+    if (data.budget ? !budgetOptions.includes(data.budget) : isRequired("budget")) errors.budget = data.budget ? "Choose a budget from the list." : "Choose a budget.";
+    if (data.timing ? !timingOptions.includes(data.timing) : isRequired("timing")) errors.timing = data.timing ? "Choose a timeframe from the list." : "Choose when you would like to start.";
+  }
   if (!data.suburb && isRequired("suburb")) errors.suburb = "Enter the suburb.";
   if (!data.name) errors.name = "Enter your name.";
   if (!EMAIL.test(data.email)) errors.email = "Enter an email address like name@example.com.";

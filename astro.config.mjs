@@ -13,5 +13,5 @@ export default defineConfig({
   trailingSlash: "always",
   build: { format: "directory", inlineStylesheets: "always" },
   prefetch: { prefetchAll: false, defaultStrategy: "hover" },
-  integrations: [sitemap({ filter: (page) => !/\/(get-a-price\/thanks|404)\/?$/.test(page) }), redirects(), pulseConfigFile({ siteKey: site.pulseSiteKey, config: pulseConfig })],
+  integrations: [sitemap({ filter: (page) => !/\/(get-a-quote\/thanks|404)\/?$/.test(page) }), redirects(), pulseConfigFile({ siteKey: site.pulseSiteKey, config: pulseConfig })],
 });

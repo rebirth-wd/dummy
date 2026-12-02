@@ -1,5 +1,5 @@
 import { test as base, expect } from "@playwright/test";
-import { projectPath, projects, servicePath, services, site } from "./content";
+import { projectPath, projects, servicePath, services, site, supplyPath } from "./content";
 
 // 1x1 PNG. Unsplash images are stubbed so tests are deterministic and make no external requests.
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
@@ -24,8 +24,10 @@ export const PAGES = [
   ...projects.slice(0, 1).map(projectPath),
   "/about/",
   "/faq/",
-  "/get-a-price/",
-  "/get-a-price/thanks/",
+  "/get-a-quote/",
+  "/get-a-quote/thanks/",
+  // The supply-only price list, for a client that has products.
+  ...(supplyPath ? [supplyPath] : []),
   "/privacy/",
   "/credits/",
 ];

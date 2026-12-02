@@ -63,6 +63,9 @@
   .suburbs li { padding-block: var(--ds-space-1); }
 
   .form-card { display: grid; gap: var(--ds-space-5); }
+  /* A select is as wide as its longest option unless told otherwise: keep it inside the card on a phone. */
+  .form-card > *, .form-card .ds-field { min-inline-size: 0; }
+  .form-card select { inline-size: 100%; max-inline-size: 100%; }
   .form-row { display: grid; gap: var(--ds-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
   .consent { color: var(--ds-color-text-muted); font-size: var(--ds-text-n1); }
   .estimate { margin: 0; }
@@ -80,4 +83,21 @@
   .menu-sheet__search { inline-size: 100%; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
   .menu-sheet .ds-dialog__item { min-block-size: 48px; align-items: center; font-weight: 600; }
   .menu-sheet .ds-dialog__item[aria-current="page"] { color: var(--ds-color-accent); }
+
+  /* Two ways to work with the business, and the supply-only price list (pulse-app D66). */
+  .paths, .price-list { display: grid; gap: var(--ds-space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+  .path-card, .price-card { display: grid; gap: var(--ds-space-3); align-content: start; }
+  .path-card > *, .price-card > * { margin: 0; }
+  .path-card h3, .price-card h2 { font-size: var(--ds-text-1); }
+  .path-card .ds-button, .price-card .ds-button { justify-self: start; margin-block-start: var(--ds-space-2); }
+  .price-card { scroll-margin-block-start: var(--ds-space-7); }
+  .price-card__price { font-family: var(--ds-font-display); font-size: var(--ds-text-2); font-weight: 800; color: var(--ds-color-secondary); }
+  .price-card__price .ds-hint { font-family: var(--ds-font-body); font-weight: 400; }
+  .price-note { margin-block: var(--ds-space-5) 0; }
+  .aside-stack { display: grid; gap: var(--ds-space-5); }
+  /* The card's title link covers the whole card; this second link sits above it so it can be clicked. */
+  .card-cta { position: relative; z-index: 1; margin: 0; justify-self: start; }
+  #order { scroll-margin-block-start: var(--ds-space-5); }
+  /* On phones the dock already has the same button, so the enquiry window's corner button stays out of its way. */
+  @media (max-width: 56rem) { pulse-enquiry::part(launcher) { display: none; } }
 }

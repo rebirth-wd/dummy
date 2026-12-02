@@ -18,8 +18,8 @@ export const faqTopics = ["Cost", "Process", "Design", "Trust"] as const;
 /**
  * The site's own enquiry form (the fallback when Pulse cannot be reached). Keep these in step with the form
  * settings in the Pulse dashboard, which drive the widget.
- * A project whose `value` is a category shows that service's price range as the ballpark.
- * `sumOf` adds the ranges of several categories; `quickLabel` also puts the option in the home page chips.
+ * `quickLabel` also puts the option in the home page chips.
+ * This is the "get a quote" form. The other way in, a supply-only order at a listed price, is products.ts.
  */
 export const enquiryOptions = {
   projects: [
@@ -27,15 +27,19 @@ export const enquiryOptions = {
     { value: "bathroom", label: "Bathroom" },
     { value: "ensuite", label: "Ensuite" },
     { value: "laundry", label: "Laundry" },
-    { value: "kitchen-bathroom", label: "Kitchen + bathroom", sumOf: ["kitchen", "bathroom"], quickLabel: "Both" },
+    { value: "kitchen-bathroom", label: "Kitchen + bathroom", quickLabel: "Both" },
     { value: "other", label: "Something else" },
-  ] as ReadonlyArray<{ value: string; label: string; sumOf?: readonly string[]; quickLabel?: string }>,
-  budgets: ["Under $30k", "$30k to $50k", "$50k to $80k", "$80k to $120k", "Over $120k", "Not sure yet"] as readonly string[],
+  ] as ReadonlyArray<{ value: string; label: string; quickLabel?: string }>,
+  /**
+   * Budget choices. Empty = the question is not asked (pulse-app D66): someone asking for a quote should not
+   * have to guess the price first. List some here, and in the Pulse dashboard, to ask it.
+   */
+  budgets: [] as readonly string[],
   timings: ["As soon as possible", "In 1 to 3 months", "In 3 to 6 months", "Just planning"] as readonly string[],
   /**
    * Questions a customer must answer: any of "budget", "timing", "suburb", "phone" (project, name, email and
    * consent always are). A form that asks real questions puts off people who are only selling to the business.
    * Tick the same ones under Settings in the Pulse dashboard.
    */
-  required: ["budget", "timing"] as ReadonlyArray<"budget" | "timing" | "suburb" | "phone">,
+  required: ["timing"] as ReadonlyArray<"budget" | "timing" | "suburb" | "phone">,
 };

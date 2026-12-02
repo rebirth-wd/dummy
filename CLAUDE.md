@@ -2,7 +2,7 @@
 
 Demo site for a fictional premium kitchen and bathroom renovator in Brisbane. It is the sales demo, Pulse tenant #1, and the template for every client rebuild. Cross-repo rules (budget, workflow, compliance, phases) are in the project instructions; this file covers this repo only. Phases start automatically once the previous phase's exit criteria are met; there is no confirmation gate. Decisions are in rebirth-wd/pulse-app DECISIONS.md (site: D6, D8, D13, D14).
 
-> Status: Phase 5 built. All V1 pages, `/api/contact` fallback Worker, CI (tests + Lighthouse), deploy-on-main. Pulse tenant #1: `src/components/Pulse.astro` loads `@rebirth-wd/pulse-widget` from npm, which upgrades `<pulse-enquiry>` on the home page and Get a price; the plain form inside it is only the fallback. The template is content-only for any trade or city (D54): see "Clone-and-swap template" and README.md.
+> Status: Phase 5 built. All V1 pages, `/api/contact` fallback Worker, CI (tests + Lighthouse), deploy-on-main. Pulse tenant #1: `src/components/Pulse.astro` loads `@rebirth-wd/pulse-widget` from npm, which upgrades `<pulse-enquiry>` on the home page, Get a quote and the supply-only price list, and opens the same form in a floating window from every "Get a quote" link (D66); the plain form inside it is only the fallback. The template is content-only for any trade or city (D54): see "Clone-and-swap template" and README.md.
 
 ## Autonomy
 
@@ -21,7 +21,7 @@ Every change goes through a PR, and no PR waits for a person. Right after openin
 ## Stack
 
 - Astro 7, static output, hosted on Cloudflare Workers static assets (not Pages).
-- One enquiry form, `src/components/EnquiryForm.astro`, on the home page and Get a price. No other contact form: never add one (pulse-app D63). Which questions are compulsory is `enquiryOptions.required` in `options.ts`; tick the same ones in the Pulse dashboard's Settings.
+- One enquiry form, `src/components/EnquiryForm.astro`, on the home page, Get a quote and the supply-only page (there it takes an order for one listed item). No other contact form: never add one (pulse-app D63). Which questions are compulsory is `enquiryOptions.required` in `options.ts`; tick the same ones in the Pulse dashboard's Settings.
 - One small on-demand endpoint, `/api/contact`, for the fallback form (no JavaScript, or Pulse unreachable; D6). It posts the enquiry into Pulse first, so it reaches the enquiry tracker, and emails the business via Resend only if Pulse cannot take it. `global_fetch_strictly_public` in `wrangler.jsonc` is what lets one Worker call the other: keep it.
 - Consumes `@rebirth-wd/design-system` and `@rebirth-wd/pulse-widget` from public npm (pinned `^0.x`). Never copy their code in.
 - Styles: `src/layouts/Base.astro` imports `@rebirth-wd/design-system/styles.css` then `src/styles/tokens.css`. Brand overrides go in `@layer ds.brand` on `:root`, `--ds-*` variables only.
@@ -46,12 +46,13 @@ Playwright is pinned to `1.63.0` (with an `overrides` entry for `playwright-core
 ## Clone-and-swap template
 
 A new client site is a clone of this repo plus edits to these files only:
-1. `src/content/` : `pulse.config.ts` (what the owner can edit in the Pulse dashboard, see "Pulse site config"), `options.ts` (the trade's lists: categories, optional styles, service-area groups, FAQ topics, enquiry-form choices), all copy (`pages.ts`, where `{braces}` are filled in by the page), services, projects, FAQs, suburbs, testimonials, team, legal, `photos.yaml` (image library) and `redirects.yaml` (old URL map, written to `dist/_redirects`).
+1. `src/content/` : `pulse.config.ts` (what the owner can edit in the Pulse dashboard, see "Pulse site config"), `options.ts` (the trade's lists: categories, optional styles, service-area groups, FAQ topics, enquiry-form choices), all copy (`pages.ts`, where `{braces}` are filled in by the page), services, projects, `products.ts` (the supply-only price list; empty means no supply-only page), FAQs, suburbs, testimonials, team, legal, `photos.yaml` (image library) and `redirects.yaml` (old URL map, written to `dist/_redirects`).
 2. `src/styles/tokens.css`: brand overrides of design-system tokens and the `@font-face` rules (fonts in `src/styles/fonts/`, OFL licences beside them).
 3. `src/site.config.ts`: business name, ABN, phone, email, address, region (city, time zone), schema.org business type, socials, the **Pulse site key** (public, not a secret) and `pulseConsentBanner`.
 4. `wrangler.jsonc`: Worker name and routes.
 If a client change needs edits outside these files, the template is missing a setting: add the setting here, do not fork the code.
 
+- Enquiry window (pulse-app D66): `Pulse.astro` puts one floating `<pulse-enquiry id="enquiry-window">` on every page. Any link with `data-pulse-open` (`"quote"` or `"supply"`, plus optional `data-pulse-project` / `data-pulse-item`) opens it; the link's own `href` is what works without JavaScript or when Pulse is down, so every opener must keep a real address. The form asks for no budget and shows no price range: `enquiryOptions.budgets` is empty by default.
 - Start a client with `npm run new-client -- --name "Business" --slug business-name [--url https://...]` (`scripts/new-client.mjs`): it sets the package, Worker and business names and switches Pulse off until the client has a site key. README.md has the full checklist.
 - No trade, city or business name in `src/pages`, `src/components`, `src/lib`, `worker/` or `tests/`. Wording that depends on the trade goes in `src/content/pages.ts`; lists go in `options.ts`.
 - Tests read what to expect from the content (`tests/content.ts`), never from literals, so a clone's checks stay green when content is swapped. A new test follows the same rule. Tests for something a client may not have (Pulse site key, banner, Unsplash photos, styles) skip with a reason.
@@ -69,7 +70,7 @@ If a client change needs edits outside these files, the template is missing a se
 
 ## V1 pages
 
-Brief allows 5 to 7 pages. Built in Phase 4: Home, Services (kitchens and bathrooms), Projects (filterable by room and style), About, FAQ, Get a price (enquiry flow, also the contact page). Plus required utility pages that don't count toward the 7: Privacy policy, 404.
+Brief allows 5 to 7 pages. Built in Phase 4: Home, Services (kitchens and bathrooms), Projects (filterable by room and style), About, FAQ, Get a quote (enquiry flow, also the contact page), and the supply-only price list (only when `products.ts` lists something). Plus required utility pages that don't count toward the 7: Privacy policy, 404.
 
 ## Quality bars
 

@@ -1,0 +1,37 @@
+---
+/**
+ * The two ways to work with the business (pulse-app D66): a quote for a job the business does, or a listed item
+ * at a fixed price that the customer fits. Left out for a business with no supply-only products (products.ts).
+ * "Get a quote" opens the enquiry window; its link is the page with the form, for when the window cannot open.
+ */
+import Icon from "./Icon.astro";
+import SectionHead from "./SectionHead.astro";
+import { pages } from "../content/pages";
+import { quotePath, supplyPath } from "../lib/nav";
+interface Props {
+  /** Leave the quote card's button out on the page that already has the quote form. */
+  onQuotePage?: boolean;
+}
+const { onQuotePage = false } = Astro.props;
+const p = pages.paths;
+---
+
+{
+  supplyPath && (
+    <section class="ds-section ds-container" aria-labelledby="paths-title">
+      <SectionHead eyebrow={p.eyebrow} heading={p.heading} id="paths-title" />
+      <div class="paths">
+        <article class="ds-card path-card">
+          <h3>{p.quote.title}</h3>
+          <p>{p.quote.text}</p>
+          <a class="ds-button" href={onQuotePage ? "#enquiry" : quotePath} data-pulse-open="quote">{p.quote.cta}</a>
+        </article>
+        <article class="ds-card path-card">
+          <h3>{p.supply.title}</h3>
+          <p>{p.supply.text}</p>
+          <a class="ds-button ds-button--soft" href={supplyPath}>{p.supply.cta} <Icon name="arrow" size={18} /></a>
+        </article>
+      </div>
+    </section>
+  )
+}

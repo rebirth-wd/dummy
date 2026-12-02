@@ -6,13 +6,16 @@
 import { launch } from "chrome-launcher";
 import lighthouse from "lighthouse";
 import { chromium } from "@playwright/test";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:4321";
 const MIN = Number(process.env.LH_MIN ?? 95);
 // One service page and one project page, whichever this client has (first by file name).
 const first = (dir) => readdirSync(`src/content/${dir}`).filter((f) => f.endsWith(".md")).sort().slice(0, 1).map((f) => `/${dir}/${f.replace(/\.md$/, "")}/`);
-const pages = (process.env.LH_PAGES ?? ["/", "/services/", ...first("services"), "/projects/", ...first("projects"), "/about/", "/faq/", "/get-a-price/"].join(",")).split(",");
+// The supply-only price list, when this client has products (src/content/products.ts) and so has the page.
+const supplySlug = /slug:\s*"([^"]+)"/.exec(readFileSync("src/content/pages.ts", "utf8"))?.[1];
+const supply = supplySlug && /^\s*id:\s*"/m.test(readFileSync("src/content/products.ts", "utf8")) ? [`/${supplySlug}/`] : [];
+const pages = (process.env.LH_PAGES ?? ["/", "/services/", ...first("services"), "/projects/", ...first("projects"), "/about/", "/faq/", "/get-a-quote/", ...supply].join(",")).split(",");
 const chrome = await launch({ chromePath: process.env.CHROME_PATH ?? chromium.executablePath(), chromeFlags: ["--headless=new", "--no-sandbox"] });
 mkdirSync("lighthouse", { recursive: true });
 const rows = [];
