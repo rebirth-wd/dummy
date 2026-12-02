@@ -26,7 +26,7 @@ const path = Astro.url.pathname;
       <button class="ds-search-trigger" type="button" data-search-open data-js-only aria-keyshortcuts="Control+K Meta+K">
         <Icon name="search" size={18} /><span class="ds-visually-hidden">Search: </span><span>{pages.search.button}</span><kbd>Ctrl K</kbd>
       </button>
-      <a class="ds-button" href={ctaNav.href}>{ctaNav.label}</a>
+      <a class="ds-button" href={ctaNav.href} data-pulse-open>{ctaNav.label}</a>
     </div>
   </div>
 </header>

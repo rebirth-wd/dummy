@@ -8,5 +8,5 @@ import { ctaNav } from "../lib/nav";
 <nav class="ds-dock" aria-label="Quick actions">
   <a class="ds-button ds-button--soft" href="#site-menu" data-menu-open><Icon name="menu" size={18} /> Menu</a>
   <a class="ds-button ds-button--soft" href={`tel:${site.phone.tel}`}><Icon name="phone" size={18} /> Call</a>
-  <a class="ds-button" href={ctaNav.href}>Get a price</a>
+  <a class="ds-button" href={ctaNav.href} data-pulse-open>{ctaNav.label}</a>
 </nav>

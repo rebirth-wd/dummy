@@ -4,10 +4,12 @@ import EnquiryAside from "../../components/EnquiryAside.astro";
 import EnquiryForm from "../../components/EnquiryForm.astro";
 import { pages } from "../../content/pages";
 import { breadcrumbs } from "../../lib/schema";
-const p = pages.getAPrice;
+import TwoPaths from "../../components/TwoPaths.astro";
+import { quotePath } from "../../lib/nav";
+const p = pages.quote;
 ---
 
-<Base title={p.title} description={p.description} schema={[breadcrumbs([[p.title, "/get-a-price/"]])]}>
+<Base title={p.title} description={p.description} schema={[breadcrumbs([[p.title, quotePath]])]}>
   <div class="ds-container">
     <header class="page-head">
       <span class="ds-eyebrow">{p.eyebrow}</span>
@@ -19,4 +21,5 @@ const p = pages.getAPrice;
       <EnquiryAside />
     </div>
   </div>
+  <TwoPaths onQuotePage />
 </Base>

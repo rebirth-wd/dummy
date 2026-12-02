@@ -5,7 +5,8 @@
  * any other. Only if Pulse cannot take it is it emailed to the business via Resend, so an enquiry is never lost.
  * Secrets: RESEND_API_KEY, CONTACT_TO (business inbox). Var: CONTACT_FROM (verified sender).
  */
-import { projectLabel, validateEnquiry, type Enquiry } from "../src/lib/enquiry";
+import { dollars, findProduct, projectLabel, validateEnquiry, type Enquiry } from "../src/lib/enquiry";
+import { quotePath, thanksPath } from "../src/lib/nav";
 import { site } from "../src/site.config";
 
 export interface Env {
@@ -20,7 +21,7 @@ export interface Env {
   PULSE_API_BASE?: string;
 }
 
-const THANKS = "/get-a-price/thanks/";
+const THANKS = thanksPath;
 const MAX_BODY = 20_000;
 
 export default {
@@ -81,11 +82,11 @@ export async function handleContact(request: Request, env: Env, fetcher: typeof 
 export async function sendToPulse(e: Enquiry, origin: string, env: Pick<Env, "PULSE_SITE_KEY" | "PULSE_API_BASE">, fetcher: typeof fetch = fetch): Promise<"stored" | "busy" | "unavailable"> {
   const siteKey = env.PULSE_SITE_KEY ?? site.pulseSiteKey;
   if (!siteKey) return "unavailable";
+  // An order for a listed item goes in as the Pulse form sends it: the item's name and its listed price.
+  const product = e.kind === "supply" ? findProduct(e.item) : undefined;
   const body = {
     siteKey,
-    project: e.project,
-    budget: e.budget || undefined,
-    timing: e.timing || undefined,
+    ...(product ? { kind: "supply", project: "supply-only", item: product.name, itemPrice: product.price } : { project: e.project, budget: e.budget || undefined, timing: e.timing || undefined }),
     suburb: e.suburb || undefined,
     name: e.name,
     email: e.email,
@@ -112,16 +113,26 @@ export async function sendToPulse(e: Enquiry, origin: string, env: Pick<Env, "PU
 }
 
 export function buildEmail(e: Enquiry, env: Pick<Env, "CONTACT_TO" | "CONTACT_FROM">) {
+  const product = e.kind === "supply" ? findProduct(e.item) : undefined;
+  const what = product ? product.name : projectLabel(e.project);
   const rows: Array<[string, string]> = [
-    ["Project", projectLabel(e.project)],
-    ["Budget", e.budget || "Not given"],
-    ["Start", e.timing || "Not given"],
+    ...((product
+      ? [
+          ["Order (supply only)", product.name],
+          ["Listed price", dollars(product.price)],
+        ]
+      : [
+          ["Asked for", "A quote"],
+          ["Project", what],
+          ...(e.budget ? [["Budget", e.budget]] : []),
+          ["Start", e.timing || "Not given"],
+        ]) as Array<[string, string]>),
     ["Suburb", e.suburb || "Not given"],
     ["Name", e.name],
     ["Email", e.email],
     ["Phone", e.phone || "Not given"],
     ["Message", e.message || "None"],
-    ["Sent from", e.page || "/get-a-price/"],
+    ["Sent from", e.page || quotePath],
     ["Consent", "Agreed to the privacy policy wording"],
   ];
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
@@ -132,7 +143,7 @@ export function buildEmail(e: Enquiry, env: Pick<Env, "CONTACT_TO" | "CONTACT_FR
     from: env.CONTACT_FROM || "Website enquiries <onboarding@resend.dev>",
     to: [env.CONTACT_TO!],
     reply_to: e.email,
-    subject: `New enquiry: ${projectLabel(e.project)}${e.suburb ? ` in ${e.suburb}` : ""} (${e.name})`.replace(/[\r\n]/g, " "),
+    subject: `${product ? "New supply-only order request" : "New enquiry"}: ${what}${e.suburb ? ` in ${e.suburb}` : ""} (${e.name})`.replace(/[\r\n]/g, " "),
     text,
     html,
   };
@@ -150,6 +161,6 @@ function reply(wantsJson: boolean, status: number, body: { ok: false; error?: st
   const html = `<!doctype html><html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Enquiry not sent</title><body style="font:17px/1.55 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem">
 <h1>Your enquiry was not sent</h1><ul>${items.map((i) => `<li>${esc(String(i))}</li>`).join("")}</ul>
-<p><a href="/get-a-price/">Go back to the form</a></p></body></html>`;
+<p><a href="${quotePath}">Go back to the form</a></p></body></html>`;
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8" } });
 }

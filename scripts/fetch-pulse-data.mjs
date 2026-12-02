@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+/**
+ * Keeps the site in step with what the owner changes in the Pulse dashboard (pulse-app D67), with no hand edits.
+ *
+ *   node scripts/fetch-pulse-data.mjs             read GET <api>/v1/site-data?key=<site key> and rewrite src/content/pulse-data.json
+ *   node scripts/fetch-pulse-data.mjs --check     print "changed" or "same": does the API differ from the live site's /pulse-data.json?
+ *   node scripts/fetch-pulse-data.mjs --announce  after a deploy: ask Pulse to read this site's /pulse.config.json again
+ *
+ * Run by the deploy workflow only. If the API cannot be read, the write falls back to what the live site already
+ * shows, and failing that leaves the committed (empty) file alone: a deploy never fails, and never drops the
+ * owner's content, because the API was down for a minute. A site with no Pulse site key does nothing.
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+/** The parts of src/site.config.ts this script needs. */
+export function readSite(source) {
+  const pick = (name) => new RegExp(`^\\s*${name}:\\s*"([^"]*)"`, "m").exec(source)?.[1] ?? "";
+  return { siteUrl: pick("url").replace(/\/+$/, ""), siteKey: pick("pulseSiteKey"), apiUrl: pick("pulseApiBase").replace(/\/+$/, "") };
+}
+
+const isObject = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** { slots, collections: { key: [{ values }] } } from the API's answer or the live snapshot, or null if it is not that. */
+export function readData(body) {
+  if (!isObject(body) || !isObject(body.slots) || !isObject(body.collections)) return null;
+  const collections = {};
+  for (const [key, list] of Object.entries(body.collections)) {
+    if (!Array.isArray(list) || !list.every((e) => isObject(e) && isObject(e.values))) return null;
+    // Only the values: publish times would make every comparison a change for no visible difference.
+    collections[key] = list.map((e) => ({ values: e.values }));
+  }
+  return { slots: body.slots, collections };
+}
+
+/** JSON with object keys in order, so two equal answers always compare equal. */
+export function stable(value) {
+  if (Array.isArray(value)) return `[${value.map(stable).join(",")}]`;
+  if (isObject(value))
+    return `{${Object.keys(value)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${stable(value[k])}`)
+      .join(",")}}`;
+  return JSON.stringify(value) ?? "null";
+}
+
+async function getJson(url, fetchImpl) {
+  try {
+    const res = await fetchImpl(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+const dataUrl = ({ apiUrl, siteKey }) => `${apiUrl}/v1/site-data?key=${encodeURIComponent(siteKey)}`;
+
+/** Where the answer came from: "api", "live" (the site as deployed now), "kept" (file left alone) or "off" (no site key). */
+export async function refresh({ apiUrl, siteUrl, siteKey, file, fetchImpl = fetch }) {
+  if (!siteKey || !apiUrl) return { source: "off", data: null };
+  let data = readData(await getJson(dataUrl({ apiUrl, siteKey }), fetchImpl));
+  let source = "api";
+  if (!data) {
+    data = readData(await getJson(`${siteUrl}/pulse-data.json`, fetchImpl));
+    source = "live";
+  }
+  if (!data) return { source: "kept", data: null };
+  writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+  return { source, data };
+}
+
+/** "changed" when the API can be read and differs from what the live site was built with. Anything unreadable is "same". */
+export async function check({ apiUrl, siteUrl, siteKey, fetchImpl = fetch }) {
+  if (!siteKey || !apiUrl) return "same";
+  const now = readData(await getJson(dataUrl({ apiUrl, siteKey }), fetchImpl));
+  if (!now) return "same";
+  const live = readData(await getJson(`${siteUrl}/pulse-data.json`, fetchImpl));
+  // A live site with no snapshot yet was built without Pulse data: that is the empty answer.
+  return stable(now) === stable(live ?? { slots: {}, collections: {} }) ? "same" : "changed";
+}
+
+/**
+ * Tells Pulse the site's config may have changed. Pulse fetches /pulse.config.json from the site itself, so this
+ * carries no data and needs no secret. `ok: false` only when Pulse read the file and found a mistake in it.
+ */
+export async function announce({ apiUrl, siteKey, fetchImpl = fetch }) {
+  if (!siteKey || !apiUrl) return { ok: true, message: "No Pulse site key: nothing to tell Pulse." };
+  try {
+    const res = await fetchImpl(`${apiUrl}/v1/site-config/refresh?key=${encodeURIComponent(siteKey)}`, { method: "POST", headers: { accept: "application/json" }, signal: AbortSignal.timeout(30_000) });
+    const body = await res.json().catch(() => ({}));
+    if (res.ok) return { ok: true, message: `Pulse read the site's config: ${body.collections} collection(s), ${body.slots} slot(s), features ${(body.features ?? []).join(", ") || "none"}.` };
+    if (body.error === "config_invalid") return { ok: false, message: `Pulse found a mistake in pulse.config.json and kept the config from before. ${body.message ?? ""} ${stable(body.problems ?? {})}` };
+    return { ok: true, message: `Pulse could not read the site's config this time (${res.status} ${body.error ?? ""}). It keeps the config from before; the next deploy asks again.` };
+  } catch (e) {
+    return { ok: true, message: `Pulse could not be reached (${e?.name ?? "error"}). It keeps the config from before; the next deploy asks again.` };
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const site = readSite(readFileSync(new URL("../src/site.config.ts", import.meta.url), "utf8"));
+  if (process.argv.includes("--check")) {
+    console.log(await check(site));
+  } else if (process.argv.includes("--announce")) {
+    const r = await announce(site);
+    console.log(r.message);
+    if (!r.ok) process.exit(1);
+  } else {
+    const r = await refresh({ ...site, file: fileURLToPath(new URL("../src/content/pulse-data.json", import.meta.url)) });
+    console.log(`Pulse data: ${r.source}`);
+  }
+}
