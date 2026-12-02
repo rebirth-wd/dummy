@@ -54,7 +54,7 @@ async function getJson(url, fetchImpl) {
   }
 }
 
-/** `fresh` skips Pulse's five-minute cache: a build must use what was published a moment ago ("Publish now", pulse-app D69). */
+/** `fresh` skips Pulse's five-minute cache: a build must use what was published a moment ago ("Publish now", pulse-app D70). */
 const dataUrl = ({ apiUrl, siteKey }, fresh = false) => `${apiUrl}/v1/site-data?key=${encodeURIComponent(siteKey)}${fresh ? "&fresh=1" : ""}`;
 
 /** Where the answer came from: "api", "live" (the site as deployed now), "kept" (file left alone) or "off" (no site key). */

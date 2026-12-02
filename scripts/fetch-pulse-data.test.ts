@@ -6,7 +6,7 @@ import { announce, check, readData, readSite, refresh, stable } from "./fetch-pu
 
 const site = { apiUrl: "https://api.example", siteUrl: "https://site.example", siteKey: "pk_test_site_0001" };
 const DATA_URL = "https://api.example/v1/site-data?key=pk_test_site_0001";
-/** A build reads past Pulse's cache (pulse-app D69); the three-hourly check reads the cached answer. */
+/** A build reads past Pulse's cache (pulse-app D70); the three-hourly check reads the cached answer. */
 const FRESH_URL = `${DATA_URL}&fresh=1`;
 const SNAPSHOT_URL = "https://site.example/pulse-data.json";
 const api = { slots: { banner: "Closed Monday" }, collections: { faqs: [{ values: { question: "Q", answer: "A" }, publishedAt: "2026-12-01T00:00:00.000Z" }] } };
