@@ -119,11 +119,24 @@ export async function check({ apiUrl, siteUrl, siteKey, fetchImpl = fetch }) {
   return stable(now) === stable(live ?? { slots: {}, collections: {} }) ? "same" : "changed";
 }
 
+/** How many collections and slots the config this deploy built has, or null when there is no such file. */
+export function builtCounts(file) {
+  try {
+    const built = JSON.parse(readFileSync(file, "utf8"));
+    return { collections: (built.collections ?? []).length, slots: (built.slots ?? []).length };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Tells Pulse the site's config may have changed. Pulse fetches /pulse.config.json from the site itself, so this
  * carries no data and needs no secret. `ok: false` only when Pulse read the file and found a mistake in it.
+ * `expected` is how many collections and slots the config just built has: an answer with other numbers means
+ * Pulse was served the file from before this deploy, so it is asked again.
+ * @param {{ apiUrl: string, siteKey: string, fetchImpl?: typeof fetch, tries?: number, waitMs?: number, expected?: { collections: number, slots: number } | null }} options
  */
-export async function announce({ apiUrl, siteKey, fetchImpl = fetch, tries = 4, waitMs = 10_000 }) {
+export async function announce({ apiUrl, siteKey, fetchImpl = fetch, tries = 4, waitMs = 10_000, expected = null }) {
   if (!siteKey || !apiUrl) return { ok: true, message: "No Pulse site key: nothing to tell Pulse." };
   let message = "";
   // A file deployed seconds ago is not always served everywhere yet, so "not found" and "unreachable" are asked again.
@@ -132,7 +145,12 @@ export async function announce({ apiUrl, siteKey, fetchImpl = fetch, tries = 4, 
     try {
       const res = await fetchImpl(`${apiUrl}/v1/site-config/refresh?key=${encodeURIComponent(siteKey)}`, { method: "POST", headers: { accept: "application/json" }, signal: AbortSignal.timeout(30_000) });
       const body = await res.json().catch(() => ({}));
-      if (res.ok) return { ok: true, message: `Pulse read the site's config: ${body.collections} collection(s), ${body.slots} slot(s), features ${(body.features ?? []).join(", ") || "none"}.` };
+      const read = `${body.collections} collection(s), ${body.slots} slot(s)`;
+      if (res.ok && expected && (body.collections !== expected.collections || body.slots !== expected.slots)) {
+        message = `Pulse read an older copy of the site's config (${read}; this deploy has ${expected.collections} and ${expected.slots}). An admin can press "Check the website again" in the dashboard; the next deploy asks again.`;
+        continue;
+      }
+      if (res.ok) return { ok: true, message: `Pulse read the site's config: ${read}, features ${(body.features ?? []).join(", ") || "none"}.` };
       if (body.error === "config_invalid") return { ok: false, message: `Pulse found a mistake in pulse.config.json and kept the config from before. ${body.message ?? ""} ${stable(body.problems ?? {})}` };
       message = `Pulse could not read the site's config this time (${res.status} ${body.error ?? ""}). It keeps the config from before; the next deploy asks again.`;
     } catch (e) {
@@ -147,7 +165,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes("--check")) {
     console.log(await check(site));
   } else if (process.argv.includes("--announce")) {
-    const r = await announce(site);
+    // What this deploy built, to tell a fresh read from a stale one. No file (no site key) means no comparison.
+    const r = await announce({ ...site, expected: builtCounts(new URL("../dist/pulse.config.json", import.meta.url)) });
     console.log(r.message);
     if (!r.ok) process.exit(1);
   } else {
