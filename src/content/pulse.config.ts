@@ -7,8 +7,8 @@
  * - `collections`: lists the owner edits (each entry has the fields named here).
  * - `slots`: single values the owner edits.
  *
- * Only declare what the pages really show: `faqs` is read by content.config.ts and `banner` by Base.astro (both
- * through src/lib/pulse-data.ts). Declaring something no page reads gives the owner a box that changes nothing.
+ * Only declare what the pages really show: `faqs` is read by content.config.ts, `banner` by Base.astro and `phone`
+ * and `hours` by src/lib/contact.ts (all through src/lib/pulse-data.ts). Declaring something no page reads gives the owner a box that changes nothing.
  * The shape is `SiteConfig` in @rebirth-wd/shared; Pulse checks it when the site is deployed.
  */
 import { faqTopics } from "./options";
@@ -30,5 +30,9 @@ export const pulseConfig = {
       ],
     },
   ],
-  slots: [{ key: "banner", label: "Banner message", type: "text", max: 120, help: "A short line across the top of every page, like holiday closing dates. Leave empty for no banner." }],
+  slots: [
+    { key: "banner", label: "Banner message", type: "text", max: 120, help: "A short line across the top of every page, like holiday closing dates. Leave empty for no banner." },
+    { key: "phone", label: "Phone number", type: "phone", help: "Shown on every page and dialled by the Call buttons. Leave empty to keep the number the website was built with." },
+    { key: "hours", label: "Opening hours", type: "longtext", max: 600, help: "One line per day or range, like: Mon to Fri, 7am to 5pm. Leave empty to keep the hours the website was built with." },
+  ],
 };
