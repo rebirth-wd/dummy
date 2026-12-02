@@ -203,7 +203,8 @@ test.describe("the enquiry window (pulse-app D66)", () => {
     await page.keyboard.press("Escape");
     await expect(win(page)).toBeHidden();
     await expect(cta(page, isMobile)).toBeFocused();
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden");
+    // The browser reports an Esc close a moment after the window is gone, and the page is let go then.
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden");
   });
 
   test("it can be opened from the hero, a service card and a service page, each with the project already chosen", async ({ page }) => {
