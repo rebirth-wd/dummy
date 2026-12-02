@@ -6,7 +6,7 @@ import { defineCollection, reference } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { areas, categories, faqTopics, styles } from "./content/options";
-import { pulseFaqs } from "./lib/pulse-data";
+import { pulseFaqs, pulseTeam } from "./lib/pulse-data";
 
 /** The lists themselves are content (src/content/options.ts). An empty styles list switches the style field off. */
 const style = styles.length ? z.enum(styles as [string, ...string[]]) : z.never();
@@ -105,8 +105,10 @@ const suburbs = defineCollection({
   schema: z.object({ name: z.string(), area: z.enum(areas) }),
 });
 
+/** The team. Once the owner has published people in the Pulse dashboard (pulse-app D73) those are the team; until then team.yaml. */
+const ownerTeam = pulseTeam();
 const team = defineCollection({
-  loader: file("./src/content/team.yaml"),
+  loader: ownerTeam.length ? () => ownerTeam : file("./src/content/team.yaml"),
   schema: ({ image }) =>
     z.object({ name: z.string(), role: z.string(), bio: z.string(), order: z.number(), image: image().optional(), imageAlt: z.string().optional() }),
 });

@@ -155,4 +155,16 @@ describe("fetch-pulse-data", () => {
     expect(out.message).toContain("could not read");
     expect(never.calls).toHaveLength(4);
   });
+  it("asks again when Pulse was served the config from before this deploy", async () => {
+    let n = 0;
+    const stale = { status: "synced", version: 1, collections: 1, slots: 3, features: [] };
+    const impl = (async () => Response.json(++n < 3 ? stale : { ...stale, collections: 3 })) as typeof fetch;
+    expect(await announce({ ...site, waitMs: 0, expected: { collections: 3, slots: 3 }, fetchImpl: impl })).toEqual({ ok: true, message: "Pulse read the site's config: 3 collection(s), 3 slot(s), features none." });
+    expect(n).toBe(3);
+    // Still the old copy after every try: the deploy does not fail, and the message says what to do.
+    n = -100;
+    const out = await announce({ ...site, waitMs: 0, tries: 2, expected: { collections: 3, slots: 3 }, fetchImpl: impl });
+    expect(out.ok).toBe(true);
+    expect(out.message).toContain("older copy");
+  });
 });

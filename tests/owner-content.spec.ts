@@ -1,15 +1,16 @@
 /**
- * The pages an owner's content creates (pulse-app D73): the blog and the gallery. They exist only once the owner
- * has published something in Pulse, so the site is built a second time with tests/fixtures/pulse-data.json and
- * served on its own port (playwright.config.ts). What to expect is read from that file through the site's own
+ * What an owner's content changes (pulse-app D73): the blog and the gallery, which exist only once the owner has
+ * published something in Pulse, and the contact details, opening hours and page words they replace. The site is
+ * built a second time with tests/fixtures/pulse-data.json and served on its own port (playwright.config.ts). What to expect is read from that file through the site's own
  * readers, never typed here.
  */
 import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { fill, pages } from "./content";
+import { fill, pages, site } from "./content";
 import { fullDate } from "../src/lib/format";
-import { pulseGallery, pulsePosts, type PulseData } from "../src/lib/pulse-data";
+import { specialLine } from "../src/lib/hours";
+import { emailAddress, ownerHours, pulseGallery, pulsePosts, pulseReviews, pulseTeam, socialLinks, withOwnerWords, type PulseData } from "../src/lib/pulse-data";
 import { blogPath, galleryPath } from "../src/lib/nav";
 import { PULSE_API } from "./fixtures";
 
@@ -146,4 +147,97 @@ test("search finds a post", async ({ page }) => {
   await page.keyboard.type(post.title);
   await page.getByRole("dialog").getByRole("link", { name: post.title }).first().click();
   await expect(page).toHaveURL(`${SITE}${blog}${post.slug}/`);
+});
+
+test("the owner's opening hours, public holidays, email and social page replace the site's own", async ({ page }) => {
+  const hours = ownerHours(new Date().toLocaleDateString("en-CA", { timeZone: site.region.timeZone }), data)!;
+  const email = emailAddress(site.email, data);
+  const socials = socialLinks({}, data);
+  expect(hours.lines.length).toBeGreaterThan(1);
+  expect(hours.special.length).toBeGreaterThan(1);
+  expect(email).not.toBe(site.email);
+  expect(Object.keys(socials).length).toBeGreaterThan(0);
+
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  for (const line of hours.lines) await expect(footer.getByText(line, { exact: true })).toBeVisible();
+  for (const s of hours.special) await expect(footer.getByText(specialLine(s), { exact: true })).toBeVisible();
+  // The site's own hours are gone, and so is a date that has passed.
+  for (const h of site.hours) await expect(footer.getByText(h.label, { exact: true })).toHaveCount(0);
+  await expect(footer.locator("[data-special-hours]")).toHaveCount(hours.special.length);
+  await expect(footer.getByRole("link", { name: email })).toHaveAttribute("href", `mailto:${email}`);
+  for (const href of Object.values(socials)) await expect(footer.locator(`a[href="${href}"]`)).toBeVisible();
+
+  // Search engines get the same hours, and each special date with its own times (closed is 00:00 to 00:00).
+  const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((t) => {
+    const parsed = JSON.parse(t) as unknown;
+    return (Array.isArray(parsed) ? parsed : ((parsed as { "@graph"?: unknown[] })["@graph"] ?? [parsed])) as Array<Record<string, unknown>>;
+  });
+  const business = ld.find((n) => n["@type"] === site.schemaType)!;
+  expect(business.email).toBe(email);
+  expect(business.sameAs).toEqual(Object.values(socials));
+  expect(business.openingHoursSpecification).toEqual(hours.structured.map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.days, opens: h.opens, closes: h.closes })));
+  expect(business.specialOpeningHoursSpecification).toEqual(hours.special.map((h) => ({ "@type": "OpeningHoursSpecification", validFrom: h.date, validThrough: h.date, opens: h.opens ?? "00:00", closes: h.closes ?? "00:00" })));
+  await axe(page);
+  await noSideScroll(page);
+});
+
+test("the owner's words replace a page's heading, opening line and search-engine title and description", async ({ page }) => {
+  const own = withOwnerWords(pages, data);
+  expect(own.about.heading).not.toBe(pages.about.heading);
+  expect(own.about.title).not.toBe(pages.about.title);
+  expect(own.home.lead).not.toBe(pages.home.lead);
+
+  await page.goto("/about/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(own.about.heading);
+  await expect(page.getByText(own.about.lead, { exact: true })).toBeVisible();
+  await expect(page).toHaveTitle(new RegExp(`^${own.about.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", own.about.description);
+  await axe(page);
+
+  // The owner's text is shown as text: its angle brackets never become markup.
+  await page.goto("/");
+  await expect(page.getByText(own.home.lead, { exact: true })).toBeVisible();
+  await expect(page.getByText(own.home.lead, { exact: true }).locator("i")).toHaveCount(0);
+
+  // A page the owner left alone keeps the words it was built with.
+  await page.goto("/faq/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(pages.faq.heading);
+});
+
+test("the owner's team and reviews replace the ones the site was built with", async ({ page, request }) => {
+  const team = pulseTeam(data);
+  const reviews = pulseReviews(data);
+  expect(team.length).toBeGreaterThan(1);
+  expect(team.length).toBeLessThan(data.collections.team!.length);
+  expect(reviews.length).toBeGreaterThan(1);
+  expect(reviews.length).toBeLessThan(data.collections.testimonials!.length);
+
+  await page.goto("/about/");
+  const people = page.locator(".team-card");
+  await expect(people.locator("h3")).toHaveText(team.map((t) => t.name));
+  for (const [i, t] of team.entries()) {
+    await expect(people.nth(i).getByText(t.role, { exact: true })).toBeVisible();
+    if (t.bio) await expect(people.nth(i).getByText(t.bio, { exact: true })).toBeVisible();
+  }
+  // Shown as text: the bio's angle brackets never become markup.
+  await expect(people.locator("b")).toHaveCount(0);
+  await axe(page);
+
+  await page.goto("/");
+  const cards = page.locator(".ds-testimonial").filter({ hasText: reviews[0]!.name }).or(page.locator(".ds-testimonial").filter({ hasText: reviews[1]!.name }));
+  await expect(cards).toHaveCount(Math.min(reviews.length, 3));
+  for (const r of reviews.slice(0, 3)) {
+    const card = page.locator(".ds-testimonial").filter({ hasText: r.name });
+    await expect(card.getByText(r.quote, { exact: true })).toBeVisible();
+    await expect(card.getByRole("img", { name: `Rated ${r.rating} out of 5` })).toBeVisible();
+    if (r.project || r.suburb) await expect(card.getByText([r.project, r.suburb].filter(Boolean).join(", "), { exact: true })).toBeVisible();
+    await expect(card.locator("i")).toHaveCount(0);
+  }
+  await axe(page);
+  await noSideScroll(page);
+
+  // The site built without an owner's content still shows its own people.
+  const own = await (await request.get("http://localhost:4321/about/")).text();
+  for (const t of team) expect(own).not.toContain(t.name);
 });
