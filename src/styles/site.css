@@ -101,3 +101,10 @@
   /* On phones the dock already has the same button, so the enquiry window's corner button stays out of its way. */
   @media (max-width: 56rem) { pulse-enquiry::part(launcher) { display: none; } }
 }
+
+/* Sections below the first screen are laid out and painted only as they come near the viewport, which keeps
+   the first load light on slow phones (the home page's Lighthouse total blocking time). The remembered size
+   stops the scrollbar jumping. It also clips anything drawn outside a section's box, so keep effects inside. */
+@layer site {
+  main > .ds-section, .ds-footer { content-visibility: auto; contain-intrinsic-size: auto 40rem; }
+}
