@@ -1,25 +1,36 @@
 /* Clone-and-swap file 2 of 4: client brand. Fonts (self-hosted, OFL, files next to this one) and
    overrides of @rebirth-wd/design-system tokens. Override only --ds-* variables, only inside @layer ds.brand.
-   The demo uses Subtropic defaults (D14) with the fonts' variable names. */
+   The demo uses the package defaults, the Rebirth look (pulse-app D68): dark Midnight page, glass cards, white
+   buttons, uppercase Oxanium headings, DM Sans text. */
 @font-face {
-  font-family: "Figtree";
+  font-family: "DM Sans";
   font-style: normal;
-  font-weight: 300 900;
+  font-weight: 100 1000;
   font-display: swap;
-  src: url("./fonts/figtree-latin-wght.woff2") format("woff2");
+  src: url("./fonts/dm-sans-latin-wght.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Bricolage Grotesque";
+  font-family: "Oxanium";
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
-  src: url("./fonts/bricolage-grotesque-latin-wght.woff2") format("woff2");
+  src: url("./fonts/oxanium-latin-wght.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @layer ds.brand {
   :root {
-    /* Example: --ds-color-accent: #0B5FFF; Run the design-system contrast tests on any new colour. */
+    /* A client's look goes here; nothing else in the site changes. What can be swapped (full list in the
+       @rebirth-wd/design-system README):
+         colours        --ds-color-bg, -surface, -surface-alt, -text, -text-muted, -border, -border-strong, -link,
+                        -accent (fills), -on-accent, -accent-text (text in the brand colour), -cta, -on-cta, -cta-hover, -focus
+         a light site   all of the colours above, plus  color-scheme: light;  and the six --ds-glass-* card tints
+         fonts          --ds-font-display, --ds-font-body (and the @font-face rules above)
+         headings       --ds-heading-transform: none;  --ds-heading-weight: 700;  --ds-heading-tracking: 0;
+         corners        --ds-radius-md (buttons), --ds-radius-lg (inputs), --ds-radius-xl (cards), --ds-radius-slab (hero)
+         page splatters --ds-canvas: none;
+         button glow    --ds-glow-ring: 0px; --ds-glow-halo: 0px;
+       Text needs 4.5:1 on its background and edges 3:1: check every new pair. */
   }
 }
