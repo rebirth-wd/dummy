@@ -25,7 +25,7 @@ Every change goes through a PR, and no PR waits for a person. Right after openin
 - One small on-demand endpoint, `/api/contact`, for the fallback form (no JavaScript, or Pulse unreachable; D6). It posts the enquiry into Pulse first, so it reaches the enquiry tracker, and emails the business via Resend only if Pulse cannot take it. `global_fetch_strictly_public` in `wrangler.jsonc` is what lets one Worker call the other: keep it.
 - Consumes `@rebirth-wd/design-system` and `@rebirth-wd/pulse-widget` from public npm (pinned `^0.x`). Never copy their code in.
 - Styles: `src/layouts/Base.astro` imports `@rebirth-wd/design-system/styles.css` then `src/styles/tokens.css`. Brand overrides go in `@layer ds.brand` on `:root`, `--ds-*` variables only.
-- Design direction: Subtropic (D14). Use design-system tokens; no hard-coded colours, fonts or spacing in pages.
+- Design direction: Rebirth (pulse-app D68, replaces Subtropic D14): the design-system defaults, dark Midnight page, glass cards, white buttons, uppercase Oxanium headings, DM Sans text. A client look is `--ds-*` overrides in `src/styles/tokens.css` only. Use design-system tokens; no hard-coded colours, fonts or spacing in pages.
 
 ## Commands
 

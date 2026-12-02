@@ -80,6 +80,8 @@ test("the Pulse widget upgrades Get a quote: it asks about the job, never a pric
   const answered = site.pulseConsentBanner ? page.waitForResponse((r) => r.url().startsWith(`${PULSE_API}/v1/consent/config`)) : null;
   await page.goto(visited);
   await answered;
+  // The reply arriving is not the visit being written down: wait until the page has stored it before leaving.
+  await page.waitForFunction(() => localStorage.getItem("pulse:journey") !== null);
   await page.goto(quotePath);
   await expect(widget(page)).toHaveAttribute("data-state", "widget");
   await expect(page.locator("[data-enquiry-form]")).toBeHidden();
