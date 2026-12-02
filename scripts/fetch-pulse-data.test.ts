@@ -82,7 +82,20 @@ describe("fetch-pulse-data", () => {
     const bad = await announce({ ...site, fetchImpl: web({ [REFRESH]: Response.json({ error: "config_invalid", message: "at slots.0.options", problems: { "slots.0.options": "A select field needs its choices." } }, { status: 422 }) }).impl });
     expect(bad.ok).toBe(false);
     expect(bad.message).toContain("slots.0.options");
-    expect((await announce({ ...site, fetchImpl: web({ [REFRESH]: Response.json({ error: "site_unreachable" }, { status: 502 }) }).impl })).ok).toBe(true);
-    expect((await announce({ ...site, fetchImpl: web({}).impl })).ok).toBe(true);
+    // waitMs 0: these now ask more than once (see the next test); the wait between tries is skipped, the outcome is the same.
+    expect((await announce({ ...site, waitMs: 0, fetchImpl: web({ [REFRESH]: 502 }).impl })).ok).toBe(true);
+    expect((await announce({ ...site, waitMs: 0, fetchImpl: web({}).impl })).ok).toBe(true);
+  });
+  it("asks again when the file deployed a moment ago is not served yet, and stops at the first answer", async () => {
+    const REFRESH = "https://api.example/v1/site-config/refresh?key=pk_test_site_0001";
+    let n = 0;
+    const impl = (async () => (++n < 3 ? Response.json({ error: "config_not_found" }, { status: 404 }) : Response.json({ status: "synced", version: 1, collections: 2, slots: 0, features: [] }))) as typeof fetch;
+    expect(await announce({ ...site, waitMs: 0, fetchImpl: impl })).toEqual({ ok: true, message: "Pulse read the site's config: 2 collection(s), 0 slot(s), features none." });
+    expect(n).toBe(3);
+    const never = web({ [REFRESH]: 404 });
+    const out = await announce({ ...site, waitMs: 0, tries: 4, fetchImpl: never.impl });
+    expect(out.ok).toBe(true);
+    expect(out.message).toContain("could not read");
+    expect(never.calls).toHaveLength(4);
   });
 });
